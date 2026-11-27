@@ -101,6 +101,8 @@ A stop after the wave started is also the last line of the wave file's "Executio
 `Plan <plan>: wave <N> stopped`. A stop before the wave started writes nothing, except `plan-defect`: its entry is
 appended to `problems.md` on the tracking branch (tracking worktree as in step 2) and committed as
 `Plan <plan>: plan defect I<n>`; the wave stays ⬜.
+For `git-read-only` in Codex the permission block of `layout.md`, "Vendors", "Permissions in Codex", follows the stop
+line. A stop whose own record cannot be written is only reported.
 
 | Code | When | Next |
 |---|---|---|
@@ -113,7 +115,7 @@ appended to `problems.md` on the tracking branch (tracking worktree as in step 2
 | `tier-missing` | no model of a task's tier exists in this environment | re-slice, or run from an environment that has it |
 | `tier-mismatch` | a task-mode session runs a model below the task's tier, or cannot tell its model (`layout.md`, "Tier gate") | run the task again in a fresh session with a model of its tier |
 | `capability-missing` | a needed capability is missing and task mode cannot help | see "Environment capabilities" |
-| `git-read-only` | a git write is refused by the environment (`Permission denied` on `.git`, a ref or the worktrees folder) | grant the permissions of `layout.md`, "Vendors", "Permissions in Codex", then run the same command again |
+| `git-read-only` | a git write is refused and cannot be approved: the escalated command is refused too, or the session cannot ask (`layout.md`, "Vendors", "Git writes in Codex"); also when a task returns this stop | the `next:` of `layout.md`, "Vendors", "Permissions in Codex" |
 | `manual-flow` | a coordinated run of a plan in manual flow | `/wave-run <plan folder> flow autonomous`<br>`$wave-run <plan folder> flow autonomous` |
 | `target-unsafe` | autonomous flow cannot guarantee that merges stay on the integration branch (`layout.md`, "Integration target"); the line names the failed check | fix what the line names (free the integration branch, clean or remove its worktree), then run the same command again |
 | `target-conflict` | merging `<main branch>` into the integration branch conflicts (`wave-run/autonomous.md`) | merge `integration/<name>` into `<main branch>`, or `<main branch>` into it, yourself; then run the same command again |
@@ -231,7 +233,8 @@ Built-in worktree isolation may be used instead, as long as the task starts from
 ends committed on its own branch named as above. For a direct task, note `H = git -C <feature worktree> rev-parse HEAD` before launch.
 Model = the task's complexity tier. Launch each task as a subagent with this header followed by its code block from the wave file **verbatim**
 (the first line only for a `medium` or `high` task, the second only for such a task where the vendor states no model
-ID: `layout.md`, "Tier gate"):
+ID: `layout.md`, "Tier gate"); the `Git writes:` line is there only in Codex (`layout.md`, "Vendors", "Git writes in
+Codex"):
 
 ```
 Required tier: <complexity> — <models of that tier or higher>. Stop if this session runs a weaker model.
@@ -240,6 +243,7 @@ Working folder: <absolute task worktree path, or the feature worktree for a dire
 Branch: <task branch, or the feature branch for a direct task> (already checked out).
 Report language: <the language of the user's messages in this session>. Everything you write to the
 repository (code, comments, docs, commit messages) is in English, even where the existing text is not.
+Git writes: when the sandbox refuses a write (.git, a ref, a file or a check in a worktree), run the same command again with escalated permissions; asking for them is not a question to the user. If that is refused too, or this session cannot ask for them, stop with "Stop git-read-only: <the refused path> — next: <the command to run again>". Never work around a refusal.
 Plan folder (read-only): <absolute path of the plan folder in the tracking worktree>. Read only the files of
 it that the task names (paths are relative to the plan folder); do not read other waves, history or archive.
 Work only in the working folder. Do not edit anything under plans/. When done, commit your changes on this
@@ -264,6 +268,8 @@ Problems: **[wave <N> / task <ID> / feature <F>] <essence>** — where: <file:li
 
 ### 5. Check each task
 
+- A task whose reply is `Stop git-read-only: …` is not a failed attempt: no fix loop and no problem entry. The task is
+  ❌ and the run stops `git-read-only`.
 - Task branch: `git log feat/<plan>/<feature>..<task branch>` shows the work is committed. Uncommitted changes left in a task worktree: use the fix loop and ask it to commit.
 - **Scope.** List every path that any commit of the task touched, including a file added and removed again:
   task branch `git log --no-merges --name-only --format= feat/<plan>/<feature>..<task branch> | sort -u`;
