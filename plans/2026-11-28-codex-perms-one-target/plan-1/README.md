@@ -9,7 +9,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `codex-escalated-writes` | Codex with approvals writes git again | P1 | A (1), B (1), C (2), D (2) | acceptance tests of `solutions/P1-codex-escalated-writes.md` hold, 1 and 2 by the rehearsal record; checker tests OK; `git diff --check main` clean | ⬜ | wave 1 | | |
+| F1 | `codex-escalated-writes` | Codex with approvals writes git again | P1 | A (1), B (1), C (2), D (2) | acceptance tests of `solutions/P1-codex-escalated-writes.md` hold, 1 and 2 by the rehearsal record; checker tests OK; `git diff --check main` clean | 🔄 | wave 1 | | |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -17,15 +17,15 @@ Merged: short hash of the merge commit into the main branch.
 
 | Wave | File | Tasks | Status |
 |---|---|---|---|
-| 1 | `waves/w01.md` | A, B | ⬜ |
+| 1 | `waves/w01.md` | A, B | 🔄 since 2026-11-28 01:33 |
 | 2 | `waves/w02.md` | C, D (after C) | ⬜ |
 
 ## Tasks
 
 | ID | Slug | Feature | Wave | Complexity | Status |
 |---|---|---|---|---|---|
-| A | `codex-escalation-rule` | F1 | 1 | medium | ⬜ |
-| B | `skills-escalate-writes` | F1 | 1 | medium | ⬜ |
+| A | `codex-escalation-rule` | F1 | 1 | medium | 🔄 |
+| B | `skills-escalate-writes` | F1 | 1 | medium | 🔄 |
 | C | `codex-escalation-rehearsal` | F1 | 2 | medium | ⬜ |
 | D | `codex-escalation-docs` | F1 | 2 | low | ⬜ |
 
