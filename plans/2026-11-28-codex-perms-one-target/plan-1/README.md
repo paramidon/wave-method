@@ -2,14 +2,15 @@
 
 - Plan: `plans/2026-11-28-codex-perms-one-target/plan-1/` · slug: `codex-perms-one-target-p1` · tracking branch: `plan/codex-perms-one-target-p1` · created 2026-11-28 · base: 4239ab5 · planned 2026-11-28 01:24 – 2026-11-28 01:31
 - Index: `plans/2026-11-28-codex-perms-one-target/index.md` part 1
-- Re-plans: none
+- Re-plans:
+  - 2026-11-28 at 3708038, 01:38 – 01:41: I1, I2 → P2; new E in wave 2, before C · fixes: F1 (I1, I2)
 
 ## Features
 A feature reaches the main branch only as a whole, when all its tasks are ✅ or ➖ and the user approved it after review.
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `codex-escalated-writes` | Codex with approvals writes git again | P1 | A (1), B (1), C (2), D (2) | acceptance tests of `solutions/P1-codex-escalated-writes.md` hold, 1 and 2 by the rehearsal record; checker tests OK; `git diff --check main` clean | ⚠️ blocked I1, I2 | I1, I2 | `feat/codex-perms-one-target-p1/F1-codex-escalated-writes` | |
+| F1 | `codex-escalated-writes` | Codex with approvals writes git again | P1, P2 | A (1), B (1), E (2), C (2), D (2) | acceptance tests of `solutions/P1-codex-escalated-writes.md` hold, 1 and 2 by the rehearsal record; the check of `solutions/lite.md` P2 holds; checker tests OK; `git diff --check main` clean | ⚠️ blocked I1, I2 | I1, I2 | `feat/codex-perms-one-target-p1/F1-codex-escalated-writes` | |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -18,7 +19,7 @@ Merged: short hash of the merge commit into the main branch.
 | Wave | File | Tasks | Status |
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, B | ⚠️ I1, I2 |
-| 2 | `waves/w02.md` | C, D (after C) | ⬜ |
+| 2 | `waves/w02.md` | E, C (after E), D (after C) | ⬜ |
 
 ## Tasks
 
@@ -28,6 +29,7 @@ Merged: short hash of the merge commit into the main branch.
 | B | `skills-escalate-writes` | F1 | 1 | medium | ⚠️ I1, I2 |
 | C | `codex-escalation-rehearsal` | F1 | 2 | medium | ⬜ |
 | D | `codex-escalation-docs` | F1 | 2 | low | ⬜ |
+| E | `wave-auto-stop-wording` | F1 | 2 | low | ⬜ |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/codex-perms-one-target-p1`
@@ -37,6 +39,8 @@ and reach the main branch with each feature merge.
 
 - P1 — `wave-auto` stops `git-read-only` in Codex before trying, though Codex can get each git write approved (a
   regression of v2.13.0) → F1 · `solutions/P1-codex-escalated-writes.md`
+- P2 — two wording gaps of `wave-auto` found in wave 1: the stop rule for git writes `none` is not found by its check,
+  and a task's `git-read-only` can be lost → F1 · `solutions/lite.md` (low)
 
 ## How to try
 
@@ -50,7 +54,7 @@ and reach the main branch with each feature merge.
 ## Known test failures before start
 
 - none — `python skills/wave-plan/scripts/test_status_check.py` → 43 tests OK on `main` at 4239ab5; `status_check.py`
-  on every `examples/*/` → no output; `git diff --check` → no output.
+  on every `examples/*/` → no output; `git diff --check` → no output. The same on the F1 branch at 535142d (re-plan).
 
 ## Assumptions
 
