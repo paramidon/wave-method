@@ -21,7 +21,7 @@ Merged: short hash of the merge commit into the main branch.
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, B | ✅ (fixed by E, wave 2) |
 | 2 | `waves/w02.md` | E, C (after E), D (after C) | ⚠️ I3, I4, I5, I7, I8 |
-| 3 | `waves/w03.md` | F, G, H | ⬜ |
+| 3 | `waves/w03.md` | F, G, H | 🔄 since 2026-11-28 03:12 |
 | 4 | `waves/w04.md` | I | ⬜ |
 
 ## Tasks
@@ -33,9 +33,9 @@ Merged: short hash of the merge commit into the main branch.
 | C | `codex-escalation-rehearsal` | F1 | 2 | medium | ⚠️ I3, I4, I5, I7, I8 |
 | D | `codex-escalation-docs` | F1 | 2 | low | ✅ |
 | E | `wave-auto-stop-wording` | F1 | 2 | low | ✅ |
-| F | `codex-stop-verbatim` | F1 | 3 | high | ⬜ |
-| G | `task-commit-no-bom` | F1 | 3 | high | ⬜ |
-| H | `status-leftovers-listed` | F1 | 3 | high | ⬜ |
+| F | `codex-stop-verbatim` | F1 | 3 | high | 🔄 |
+| G | `task-commit-no-bom` | F1 | 3 | high | 🔄 |
+| H | `status-leftovers-listed` | F1 | 3 | high | 🔄 |
 | I | `codex-fix-rehearsal` | F1 | 4 | high | ⬜ |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
