@@ -62,32 +62,37 @@ Type the commands with `$` in Codex (`$wave-plan …`).
 ### Codex permissions
 
 The skills write branches and commits in `.git` and create worktrees next to the project
-(`../<project>.worktrees/`). Codex's default `workspace-write` sandbox keeps `.git` read-only, so give Codex this
-permission profile in `<project>/.codex/config.toml` (absolute paths; `<parent>` is the folder that holds the
-project):
+(`../<project>.worktrees/`). Codex's default `workspace-write` sandbox refuses both. With approvals on (the automatic
+reviewer or you), nothing has to be configured: the skills run each refused command again with escalated permissions,
+and you or the reviewer approve it. With you as the reviewer every such command asks you, so an unattended run needs
+the automatic reviewer or the profile below. The skills stop `git-read-only` only when a write is still refused, or
+when Codex may not ask (approval policy `never`); the stop prints the blocks below with your paths.
+
+The profile lets Codex write without asking. Put it in `<project>/.codex/config.toml` (absolute paths, in single
+quotes so that Windows backslashes stay as they are; `<parent>` is the folder that holds the project):
 
 ```toml
 default_permissions = "wave"
 
 [permissions.wave]
-filesystem = { ":root" = "read", "<parent>" = "write", ":tmpdir" = "write", "<project>/.codex" = "read" }
+filesystem = { ":root" = "read", '<parent>' = "write", ":tmpdir" = "write", '<project>/.codex' = "read" }
 ```
 
-Codex reads this file only in a project it trusts; in any other folder it runs read-only and the skills stop
-`git-read-only`. To trust the project, add its entry to `~/.codex/config.toml`, with the absolute path of the
-project folder in single quotes (on Windows with backslashes, as `'C:\Users\me\textkit'`):
+Codex reads this file only in a project it trusts. To trust the project, add its entry to `~/.codex/config.toml`
+(unless it is there already), with the absolute path of the project folder in single quotes (on Windows with
+backslashes, as `'C:\Users\me\textkit'`):
 
 ```toml
 [projects.'<project>']
 trust_level = "trusted"
 ```
 
-The sandbox stays on: Codex reads everything and writes only below `<parent>` and in the temp folder. Keep
-`.codex/config.toml` out of git (add it to `.git/info/exclude`). Where the profile cannot be used, full access works
-too (`codex -s danger-full-access`). The Codex desktop app is not rehearsed with it yet. Details:
+Then open a new Codex chat: a running one keeps its old permissions. The sandbox stays on: Codex reads everything and
+writes only below `<parent>` and in the temp folder. Keep `.codex/config.toml` out of git (add it to
+`.git/info/exclude`). Where the profile cannot be used, full access works too (`codex -s danger-full-access`). Details:
 `skills/wave-plan/layout.md`, "Vendors".
 
-On Windows the worktrees that Codex creates in its sandbox belong to the sandbox account (`CodexSandboxOffline`),
+On Windows the worktrees that Codex creates under the profile belong to the sandbox account (`CodexSandboxOffline`),
 and git in your own shell refuses them with `detected dubious ownership`. Review the branches from the main
 checkout (`git log <branch>`, `git diff main...<branch>`), or allow one worktree for a command with
 `git -c safe.directory='<worktree path>' …` (or for good with
@@ -278,11 +283,11 @@ for.
 |---|---|---|---|
 | Claude Code CLI | `claude` in the project, an Opus-class model, permission mode `auto`; type `/wave-auto <list>` | answer in the same session | `/wave-auto plans/<date>-<topic>/index.md` in a new session |
 | Claude Code desktop app | a new session (Code tab) in the project folder, an Opus-class model, permission mode `auto`; type `/wave-auto <list>` | answer in the same session | the same, in a new session |
-| Codex CLI | `codex -m gpt-6.2-astra` in the project, with the permission profile of [Codex permissions](#codex-permissions); type `$wave-auto <list>` | answer in the same session | `$wave-auto plans/<date>-<topic>/index.md` in a new session |
-| Codex desktop app | a new thread in the project, GPT-6.2-Astra; type `$wave-auto <list>`. Not rehearsed, the profile of [Codex permissions](#codex-permissions) included | answer in the same thread | the same, in a new thread |
+| Codex CLI | `codex -m gpt-6.2-astra` in the project (permissions: [Codex permissions](#codex-permissions)); type `$wave-auto <list>` | answer in the same session | `$wave-auto plans/<date>-<topic>/index.md` in a new session |
+| Codex desktop app | a new thread in the project, GPT-6.2-Astra; type `$wave-auto <list>`. The app is not rehearsed ([Codex permissions](#codex-permissions)) | answer in the same thread | the same, in a new thread |
 
 The worktrees live next to the project (`../<repo>.worktrees/`), so the agent needs write access there. Claude Code's
-`auto` mode allows it. In Codex use the permission profile of [Codex permissions](#codex-permissions).
+`auto` mode allows it. In Codex approve its escalated commands (the automatic reviewer does it by itself) or use the profile of [Codex permissions](#codex-permissions).
 
 To start a run from a script, with nobody at the keyboard, start from an index whose questions are answered (or answer
 them in a second call). In bash or zsh:
@@ -304,7 +309,7 @@ Git Bash on Windows rewrites an argument that starts with `/` into a Windows pat
 
 A list start asks its questions first; answer with `claude -p --continue "<answers>"` or
 `codex exec resume --last "<answers>"`, run in the project folder; give Codex the same `< /dev/null` (bash, zsh) or
-`$null |` (PowerShell) as above. None of these script lines has been run as written yet.
+`$null |` (PowerShell) as above. None of these script lines has been run as written yet. A script run has nobody to approve a command: give `codex exec` `--approve-for-me` or the profile.
 
 ### In the morning
 
@@ -475,9 +480,10 @@ agents load them as usual, and the planner takes them into account when it write
   command you provide.
 - **Autonomous flow** was rehearsed with Claude Code on Windows ([rehearsals](docs/rehearsals/)).
 - **wave-auto** was rehearsed in the Claude Code CLI and desktop app ([rehearsals](docs/rehearsals/)), and in the
-  Codex CLI up to the start of a wave: triage, the questions, the plan and the launch of a wave's tasks passed,
+  Codex CLI with the permission profile up to the start of a wave: triage, the questions, the plan and the launch of a wave's tasks passed,
   while the end of a wave in Codex (task commits, the merge into `integration/<topic>`, auto-approval) is not
-  verified yet. The Codex desktop app is not rehearsed. Its rails (`until`, `steps`) are rules of the skill, not
+  verified yet. Codex's default permissions (escalated git writes) are not rehearsed to the end yet
+  ([record](docs/rehearsals/codex-escalated-writes.md)). The Codex desktop app is not rehearsed. Its rails (`until`, `steps`) are rules of the skill, not
   enforced limits.
 - **An unattended run consumes usage.** Bound it with `until` or `steps` of `/wave-auto`. On a subscription, the
   run counts toward usage limits.
