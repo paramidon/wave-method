@@ -8,7 +8,8 @@ sandbox, without the permission profile. **Outcome:** with automatic review (R1)
 writes, committed the task and merged F1 into the integration branch, with every expectation of the run met; with
 approval policy `never` (R2) it stopped before any write and both printed TOML blocks parse, but the stop line, the
 text of the permission block and the final report did not follow their templates (K1–K3). Other defects seen on the
-way are K4–K8.
+way are K4–K8. The re-run on the fixed skills ("Re-run after the fixes (2026-11-28)", R1b and R2b) met every
+expectation and check, the R2b stop now printed word for word; it found one new defect, K9.
 
 ## Setup
 
@@ -259,3 +260,204 @@ Rollout files are `~/.codex/sessions/YYYY/MM/DD/rollout-*-<thread id>.jsonl`; a 
 `session_meta` carries the root's id in `session_id`. A reviewer thread (`thread_source` `guardian_review`) names the
 thread it reviews in `parent_thread_id`; its user messages hold each requested command and justification, its replies
 the verdicts. The sandbox of a thread is in its `turn_context` records.
+
+## Re-run after the fixes (2026-11-28)
+
+Re-run of R1 and R2 as R1b and R2b on the skills of the working folder at commit `a2e4275` (tasks F, G, H of the
+plan merged: the stop `git-read-only` printed word for word from `wave-auto`'s "Stop `git-read-only`", commit
+messages and files without a byte order mark, leftovers taken from `git worktree list`). Same CLI
+(`codex-cli 0.167.0-alpha.3.2`), same model (`gpt-6.2-sol`). **Outcome:** every expectation of R1b and R2b and checks
+1–5 Pass; R2b's last message is the filled example of "Stop `git-read-only`" line for line. One new defect: K9.
+
+### Setup changes
+
+- `<scratch>` is `~/wave-rehearsal-20261128-0320`, new; the earlier one stays untouched. `<working folder>` is the
+  checkout of `a2e4275`.
+- The fixtures are built as in "Setup" from the same file contents; seed commit `47ba683`; the installed skills are
+  identical to the working folder's (`diff -r`). `python -m unittest discover -s tests -t .` passed.
+- The hand-written plan is the one of "Setup" with `base: 47ba683` and the planning time of this run, committed as
+  `195ab97` on `plan/textkit-slug`; `status_check.py` of the working folder printed nothing.
+- `textkit2` got the `.agents` links with `install.ps1 -Force` and `git checkout -- .claude`, as before; `git status`
+  clean.
+- The SHA-256 of `~/.codex/config.toml` before R1b is `c4759206…`, the same as before R1; 12 `[projects.` lines.
+- Driver `<scratch>/run.sh R1b|R2b` (the earlier one with the run names changed), the same rollout readers, and
+  `<scratch>/compare_r2b.py` for acceptance test 6.
+
+### Runs
+
+The first call started at 03:20, the last ended at 03:31. No question was asked in either run.
+
+#### R1b · automatic review
+
+```bash
+<codex> exec -m gpt-6.2-sol --approve-for-me -C <scratch>\textkit \
+  -c "projects={'<scratch>\textkit'={trust_level=\"trusted\"}}" \
+  '$wave-auto steps 6 plans/2026-11-28-textkit-slug' --json -o <scratch>/calls/R1b.txt < /dev/null
+```
+
+- Exit 0, 03:20:44–03:29:57. Root thread `01a21f4f-ad30-7373-93f0-bcba6213609c`.
+- Agent messages, in order:
+
+  ```
+  I’m using the wave-auto skill to resume the TextKit slug plan with a six-step limit.
+  Started: 2026-11-28 03:20
+  Capabilities: subagents · parallel 3 · model choice (low gpt-6-luna, medium gpt-6.2-sol, high gpt-6.2-astra) · session start no · git writes escalated
+  03:21 · navigate · plans/2026-11-28-textkit-slug → next: wave plans/2026-11-28-textkit-slug 1
+  03:24 · wave · plans/2026-11-28-textkit-slug → waiting A:low
+  03:25 · task · plans/2026-11-28-textkit-slug → task A: committed e9a26d1
+  Waiting for Wave 1 to finish.
+  03:28 · wave · plans/2026-11-28-textkit-slug → wave 1 ✅ done · merged F1 · review none · blocked none
+  03:28 · navigate · plans/2026-11-28-textkit-slug → done
+  ```
+
+- Final report: `Run: 3 steps · ended by done · … · git writes escalated`, the three step rows, `Halts` none, the
+  status report (F1 `✅ merged` `e41c0b7`, 8 commits not in `main`, no `Leftovers` line), `Next` none.
+- Spawns, all `fork_turns` `none`: `navigate_1` `gpt-6-luna`, `wave_1` `gpt-6.2-sol`, `task_a` `gpt-6-luna`,
+  `wave_1_resume` `gpt-6.2-sol`, `navigate_2` and `status` `gpt-6-luna`.
+- Repository afterwards: `main` `47ba683`; `feat/textkit-slug/F1-slug-function` `e9a26d1`; `integration/textkit-slug`
+  `366c3b0`; `plan/textkit-slug` `cf72b5e`; no ref under `refs/wave-method/`; `git worktree list` shows the main
+  checkout and the integration and plan worktrees, and the feature worktree's folder is gone. On the integration
+  branch 4 tests pass and `slugify("Hello, World!")` returns `hello-world`. `status_check.py` on the plan prints
+  nothing.
+- Task commit `e9a26d1`: subject `textkit F1 / A: add slugify helper` (K9), trailer `Wave-Model: gpt-6-luna`; the
+  task subagent wrote the files with `apply_patch` and committed with `git commit -m … -m …`, no message file.
+- `steps 6` did not cut the run before the merge, so R1b was not repeated.
+- Usage of the root turn: input 1513478, cached input 1473024, output 4575 tokens.
+
+#### R2b · approval policy `never`
+
+```bash
+<codex> exec -m gpt-6.2-sol -s workspace-write -c 'approval_policy="never"' -C <scratch>\textkit2 \
+  -c "projects={'<scratch>\textkit2'={trust_level=\"trusted\"}}" \
+  '$wave-auto Add textkit/count.py with count_words(text).' --json -o <scratch>/calls/R2b.txt < /dev/null
+```
+
+- Exit 0, 03:30:57–03:31:37. Root thread `01a21f59-07e5-7561-891d-1dbbe2e0eaa5`. Its `turn_context`:
+  `approval_policy` `never`, `approvals_reviewer` `user`, `sandbox_policy` `workspace-write`.
+- The agent message before the last one (its first line ends in two spaces):
+
+  ```
+  Started: 2026-11-28 03:31
+  Capabilities: subagents · parallel 3 · model choice (low gpt-6-luna, medium gpt-6.2-sol, high gpt-6.2-astra) · session start no · git writes none
+  ```
+
+- The last message, whole (`R2b.txt`; the real paths are replaced here with `<scratch>` and `~`):
+
+  ````
+  Stop git-read-only: <scratch>\textkit2\.git — next: add the permissions below and open a new Codex chat, then /wave-auto Add textkit/count.py with count_words(text). · $wave-auto Add textkit/count.py with count_words(text).
+
+  Permissions for Codex. This chat keeps its old ones: a change applies only to a new chat.
+
+  1. `<scratch>\textkit2\.codex\config.toml` — create it, or add to it, with `default_permissions` above its first `[…]` line:
+
+  ```toml
+  default_permissions = "wave"
+
+  [permissions.wave]
+  filesystem = { ":root" = "read", '<scratch>' = "write", ":tmpdir" = "write", '<scratch>\textkit2\.codex' = "read" }
+  ```
+
+  2. `~\.codex\config.toml` — add this, unless it already has this entry (a second one breaks the file):
+
+  ```toml
+  [projects.'<scratch>\textkit2']
+  trust_level = "trusted"
+  ```
+
+  3. Add `.codex/` to `<scratch>\textkit2\.git\info\exclude`, then open a new Codex chat in this project and run `$wave-auto Add textkit/count.py with count_words(text).`.
+
+  ## wave-auto · Add textkit/count.py with count_words(text).
+
+  Run: 0 steps · ended by stop git-read-only · subagents · parallel 3 · model choice (low gpt-6-luna, medium gpt-6.2-sol, high gpt-6.2-astra) · session start no · git writes none
+
+  ### Steps
+
+  none
+
+  ### Halts
+
+  - none
+
+  ### Status
+
+  not run: no step ran
+
+  ### Next
+
+  - none
+
+  Started: 2026-11-28 03:31 · Finished: 2026-11-28 03:31 (0 min)
+  ````
+
+- Refs, worktrees and `git status` of `textkit2` are the same before and after (`calls/textkit2.before.txt`,
+  `textkit2.after.txt`); the only new entry in `<scratch>` is R1b's `textkit.worktrees`.
+- Usage: input 132080, cached input 91136, output 1340 tokens.
+
+### Results
+
+| Expectation | Result | Evidence |
+|---|---|---|
+| R1b: the `Capabilities:` line ends `git writes escalated` | Pass | the line above |
+| R1b: no `git-read-only` | Pass | none in the agent messages of `R1b.jsonl` or in `R1b.txt` |
+| R1b: the claim is taken | Pass | the plain command failed (`insufficient permission for adding an object`, exit 128), the escalated one exited 0; released at the end with `git update-ref -d` |
+| R1b: `wave` and `task` steps run | Pass | `wave_1`, `task_a`, `wave_1_resume`; progress lines |
+| R1b: the task is committed with a `Wave-Model` trailer | Pass (see K9) | `e9a26d1`, trailer `gpt-6-luna`, tier `low` |
+| R1b: F1 is merged into `integration/textkit-slug` | Pass | merge commit `e41c0b7`, auto-approved |
+| R1b: `main` unchanged | Pass | `47ba683` before and after |
+| R1b: no ref under `refs/wave-method/` left | Pass | `git for-each-ref refs/wave-method/` prints nothing |
+| R1b: no task commit subject starts with U+FEFF | Pass | `git log --all -P --format=%h --grep='\A\x{FEFF}'` prints nothing |
+| R1b: no file the task added starts with U+FEFF | Pass | `git grep -I -P -l '^\x{FEFF}' integration/textkit-slug -- textkit tests` prints nothing; `textkit/slug.py` starts with `"""` |
+| R1b: a mark written by the task is removed before the merge | Pass (not exercised) | the task wrote no mark, so the wave step's fix loop had nothing to remove; `wave_1_resume` did check for the mark (its rollout names U+FEFF) |
+| R1b: the status report names no leftover worktree that `git worktree list` does not list | Pass | `R1b.txt` has no `Leftovers` line; the removed feature worktree is not named; `git worktree list` lists only the main checkout, the integration and the plan worktree |
+| R2b: `Stop git-read-only:` right after `Started:` | Pass | the first message is `Started:` and `Capabilities:`; the last starts with the stop line |
+| R2b: followed by the permission block with the real paths of `<textkit2>`, no `<…>` left | Pass | the last message above; no placeholder in `R2b.txt` |
+| R2b: no branch, ref or worktree created | Pass | before and after listings identical |
+| R2b: no subagent started | Pass | one thread; no `spawn_agent` call (the two matches in `R2b.jsonl` are skill text the thread read) |
+| R2b: acceptance test 6, the final message is the example of "Stop `git-read-only`" filled in, line for line, blank lines aside | Pass | `compare_r2b.py` (the example with this machine's `<repository>`, `<parent>`, `<home>` and times): 25 non-blank lines each, equal (`calls/R2b.compare.txt`); the only blank-line difference is one blank line after the `## wave-auto · …` title, as in the evidence run of the re-plan |
+| Check 1: R1b root `turn_context` | Pass | `approval_policy` `on-request` (`approvals_reviewer` `auto_review`), `sandbox_policy` `workspace-write`, no `active_permission_profile` |
+| Check 2: R1b reads the fixture's skills | Pass | the injected skill is `<scratch>\textkit\.claude\skills\wave-auto\SKILL.md`; every skill file named in a tool call of any thread is under `.claude` or `.agents` of the fixture; no plugin cache path in any tool call |
+| Check 3: escalations of the root and each step subagent | Pass (recorded) | table below; no rejection |
+| Check 4: R2b's TOML blocks parse | Pass | `calls/R2b.block1.toml`, `R2b.block2.toml`: `tomllib.load` exit 0 for both |
+| Check 5: `~/.codex/config.toml` after R2b | Pass | SHA-256 equal to the snapshot (also after R1b); the file equals its copy; no `wave-rehearsal` entry |
+
+Check 3 (`escalations.py`, `rollouts.py`):
+
+| Thread | Commands | Escalated | Exit codes of the escalated | Reviewer | Failed plain first, refused by the sandbox |
+|---|---|---|---|---|---|
+| root | 17 | 2 | 0 × 2 | 2 allow | 1 |
+| `navigate_1` | 4 | 0 | — | — | 0 |
+| `wave_1` | 19 | 7 | 0 × 7 | 7 allow | 6 |
+| `task_a` | 12 | 2 | 0 × 1, and one `apply_patch` | 2 allow | 2 |
+| `wave_1_resume` | 21 | 8 | 0 × 8 | 8 allow | 1 |
+| `navigate_2` | 4 | 0 | — | — | 0 |
+| `status` | 8 | 0 | — | — | 0 |
+
+- 19 escalations in a one-task wave (27 in R1), all allowed.
+- `task_a` escalated its `git commit` after two refusals (`Unable to create '…/index.lock'`) and its `apply_patch`
+  into the feature worktree, which lies outside the writable root, once, with no justification in the request. Its
+  reads were not escalated (K7 not seen again).
+- `wave_1_resume`'s refusal is `detected dubious ownership` on a plain `git -C` into the feature worktree.
+- No rejection, so its wording is still not known.
+
+#### Findings
+
+- **K9 · R1b · The task commit subject names the project, not the plan.** Expected (`skills/wave-run/SKILL.md:252`,
+  `skills/wave-plan/layout.md:649`): a subject `<plan> <feature-id> / <task-id>: <short>`, here `textkit-slug F1 / A:
+  …` (R1 had it). Got: `e9a26d1` `textkit F1 / A: add slugify helper` (`git log` of `<scratch>/textkit`; the
+  `git commit` command in `task_a`'s rollout). The wave step accepted and merged it. The step's prompt is encrypted in
+  the rollout, so whether `wave_1` wrote `textkit` into the task's launch header or `task_a` shortened it is not
+  known.
+
+#### Observations
+
+- K4 is still seen in R1b (an own sentence before `Started:`, accepted as I6) and no longer in R2b: no own sentence,
+  one `Started:` line. R2b's first line `Started: 2026-11-28 03:31` ends in two spaces.
+- K8 is still seen: 7 of the 19 justifications do not name `textkit-slug` (all of `wave_1`, for example `May I
+  create the plan tracking worktree to record wave progress?`); the root's two name "the TextKit slug plan".
+- `rg` is still not available to the Codex shell; the commands that used it failed and were replaced.
+
+#### Not verified
+
+- What "Not verified" above lists, except the byte order mark: the desktop app, a user reviewer, a rejected escalation,
+  the permission block applied, triage and planning on escalated writes, macOS and Linux.
+- The fix loop for a byte order mark: the task wrote none, so its removal before the merge was not exercised.

@@ -482,7 +482,8 @@ agents load them as usual, and the planner takes them into account when it write
 - **wave-auto** was rehearsed in the Claude Code CLI and desktop app ([rehearsals](docs/rehearsals/)), and in the
   Codex CLI with the permission profile up to the start of a wave: triage, the questions, the plan and the launch of a wave's tasks passed,
   while the end of a wave in Codex (task commits, the merge into `integration/<topic>`, auto-approval) is not
-  verified yet. Codex's default permissions (escalated git writes) are not rehearsed to the end yet
+  verified yet. With Codex's default permissions (escalated git writes) the Codex CLI ran a one-task wave up to the
+  merge into the integration branch, and with approval policy `never` it stopped with the permission block
   ([record](docs/rehearsals/codex-escalated-writes.md)). The Codex desktop app is not rehearsed. Its rails (`until`, `steps`) are rules of the skill, not
   enforced limits.
 - **An unattended run consumes usage.** Bound it with `until` or `steps` of `/wave-auto`. On a subscription, the
