@@ -19,7 +19,7 @@ Merged: short hash of the merge commit into the main branch.
 | Wave | File | Tasks | Status |
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, B | ⚠️ I1, I2 |
-| 2 | `waves/w02.md` | E, C (after E), D (after C) | ⬜ |
+| 2 | `waves/w02.md` | E, C (after E), D (after C) | 🔄 since 2026-11-28 02:04 |
 
 ## Tasks
 
@@ -27,9 +27,9 @@ Merged: short hash of the merge commit into the main branch.
 |---|---|---|---|---|---|
 | A | `codex-escalation-rule` | F1 | 1 | medium | ✅ |
 | B | `skills-escalate-writes` | F1 | 1 | medium | ⚠️ I1, I2 |
-| C | `codex-escalation-rehearsal` | F1 | 2 | medium | ⬜ |
-| D | `codex-escalation-docs` | F1 | 2 | low | ⬜ |
-| E | `wave-auto-stop-wording` | F1 | 2 | low | ⬜ |
+| C | `codex-escalation-rehearsal` | F1 | 2 | medium | 🔄 |
+| D | `codex-escalation-docs` | F1 | 2 | low | 🔄 |
+| E | `wave-auto-stop-wording` | F1 | 2 | low | 🔄 |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/codex-perms-one-target-p1`
