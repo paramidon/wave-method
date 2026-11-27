@@ -11,7 +11,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `codex-escalated-writes` | Codex with approvals writes git again | P1, P2, P3, P4, P5 | A (1), B (1), E (2), C (2), D (2), F (3), G (3), H (3), I (4) | acceptance tests of `solutions/P1-codex-escalated-writes.md` hold, 1 and 2 by the rehearsal record; acceptance tests of `solutions/P3-codex-stop-verbatim.md` and `solutions/P4-task-commit-bom.md` hold, P3 test 6 and the R1b row by the re-run; the checks of `solutions/lite.md` P2 and P5 hold; checker tests OK; `git diff --check main` clean | ⚠️ blocked I17, I18, I19 | I17, I18, I19 | `feat/codex-perms-one-target-p1/F1-codex-escalated-writes` | |
+| F1 | `codex-escalated-writes` | Codex with approvals writes git again | P1, P2, P3, P4, P5 | A (1), B (1), E (2), C (2), D (2), F (3), G (3), H (3), I (4) | acceptance tests of `solutions/P1-codex-escalated-writes.md` hold, 1 and 2 by the rehearsal record; acceptance tests of `solutions/P3-codex-stop-verbatim.md` and `solutions/P4-task-commit-bom.md` hold, P3 test 6 and the R1b row by the re-run; the checks of `solutions/lite.md` P2 and P5 hold; checker tests OK; `git diff --check main` clean | 👀 review | review | `feat/codex-perms-one-target-p1/F1-codex-escalated-writes` | |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -22,7 +22,7 @@ Merged: short hash of the merge commit into the main branch.
 | 1 | `waves/w01.md` | A, B | ✅ (fixed by E, wave 2) |
 | 2 | `waves/w02.md` | E, C (after E), D (after C) | ✅ (fixed by F, G, H, wave 3) |
 | 3 | `waves/w03.md` | F, G, H | ✅ |
-| 4 | `waves/w04.md` | I | ⚠️ I17, I18, I19 |
+| 4 | `waves/w04.md` | I | ✅ (I17, I18, I19 accepted by the user) |
 
 ## Tasks
 
@@ -36,7 +36,7 @@ Merged: short hash of the merge commit into the main branch.
 | F | `codex-stop-verbatim` | F1 | 3 | high | ✅ |
 | G | `task-commit-no-bom` | F1 | 3 | high | ✅ |
 | H | `status-leftovers-listed` | F1 | 3 | high | ✅ |
-| I | `codex-fix-rehearsal` | F1 | 4 | high | ⚠️ I17, I18, I19 |
+| I | `codex-fix-rehearsal` | F1 | 4 | high | ✅ (I17, I18, I19 accepted by the user) |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/codex-perms-one-target-p1`
