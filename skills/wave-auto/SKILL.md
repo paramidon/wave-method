@@ -70,8 +70,9 @@ At the start, from the tools this session has (`wave-plan/layout.md`, "Environme
   does not list it; never launch a step on another tier's model;
 - starting a session;
 - git writes: `direct`, `escalated` or `none` (`wave-plan/layout.md`, "Vendors", "Git writes in Codex"; in Claude Code
-  `direct`), judged from what the environment states, never by a probe write. `none` → stop `git-read-only` before any
-  step. `escalated` → go on: never stop because `.git` or the folder that holds the repository is not writable without
+  `direct`), judged from what the environment states, never by a probe write.
+  `none` → stop `git-read-only` before any step.
+  `escalated` → go on: never stop because `.git` or the folder that holds the repository is not writable without
   approval;
 - the tools a task's `Needs` names (checked when a task needs one).
 
@@ -217,16 +218,18 @@ result is its `next:` or `done` line.
    this session), in parallel up to the parallel limit, each on its tier's model: all of them at once when the limit
    allows (in Claude Code in one message), otherwise the next as one returns. Wait until every one of them has
    returned.
-2. Only then: each listed task that cannot run here goes to "Session fallback".
-3. No task of 1 returned a stop (`tier-mismatch`, `capability-missing`, …) and no task of 2 was halted → the `wave`
-   step again (the resume). Otherwise halt the unit with the first such stop or halt, and do not resume: the commits
-   of the other tasks stay on their branches, and the next `/wave-auto <start>` · `$wave-auto <start>` resumes the
-   wave, where they return `already committed`.
+2. Only then: each listed task that cannot run here goes to "Session fallback". Once any task has returned a stop
+   that ends the run ("Results of steps"), start no further one.
+3. A task of 1 or 2 returned a stop that ends the run (`git-read-only` among them, "Results of steps") → end the run
+   with the first such stop, whatever the other tasks returned. Else no task of 1 returned a stop (`tier-mismatch`,
+   `capability-missing`, …) and no task of 2 was halted → the `wave` step again (the resume). Otherwise halt the unit
+   with the first such stop or halt. Without a resume the commits of the other tasks stay on their branches, and the
+   next `/wave-auto <start>` · `$wave-auto <start>` resumes the wave, where they return `already committed`.
 
 A task ID run 3 times in one dispatch (once and two fix requests) and listed again → halt the unit `step-failed`.
 
-A halt never ends the run and prints no `Stop` line: the unit goes to "Halts", and the loop navigates again with that
-unit skipped ("Loop").
+A halt of one unit never ends the run and prints no `Stop` line: the unit goes to "Halts", and the loop navigates
+again with that unit skipped ("Loop").
 
 When the navigator line is `next: tasks …`, the wave is already waiting: start from the `task` steps of that line.
 
