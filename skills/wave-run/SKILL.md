@@ -251,7 +251,12 @@ branch: add every file you created or changed for the task by name (git add <fil
 or git commit -a), and never commit generated files (bytecode, caches, build or test output). Use the message
 "<plan> <feature-id> / <task-id>: <short>", ending with one trailer block: a blank line, then
 "Wave-Model: <the exact model ID you run on>" and any other trailer (Co-Authored-By …) on the lines right
-after it, with no blank line between them. Do not switch branches, do not
+after it, with no blank line between them. Write the message and every file as UTF-8 without a byte order
+mark: commit with git commit -m "<subject>" --trailer "Wave-Model: <model ID>" (one more --trailer per other
+trailer, -m "<body>" before them when you need one), or with git commit --file <file> where the file was
+written without a mark (bash printf; PowerShell [System.IO.File]::WriteAllText(<path>, <text>)); never write
+a message or a file with Windows PowerShell's Set-Content, Out-File or >, which add the mark. Do not switch
+branches, do not
 merge, do not push, do not touch other worktrees or the main checkout.
 End your report with exactly this block (one item per line, "none" when empty):
 Model: <the exact model ID you run on>
@@ -289,6 +294,14 @@ Problems: **[wave <N> / task <ID> / feature <F>] <essence>** — where: <file:li
   accepted: do not merge the task branch (direct task: undo it with `git revert --no-edit H..HEAD`), the task is
   ⚠️ with a problem entry `below tier: <model> ran a <tier> task`, and it runs again on a model of its tier (a
   new subagent, or task mode). Never use the fix loop to repair such work.
+- **Byte order mark.** `<base>` and `<tip>`: `H` and `HEAD` in the feature worktree for a direct task;
+  `git merge-base feat/<plan>/<feature> <task branch>` and the task branch otherwise. The task has a mark when
+  `git log --no-merges -P --format=%h --grep='\A\x{FEFF}' <base>..<tip>` prints a commit, or when
+  `git grep -I -P -l '^\x{FEFF}' <tip> -- <files>` lists a path that `git grep -I -P -l '^\x{FEFF}' <base> -- <files>`
+  does not list (compare the paths after the `<rev>:` prefix), where `<files>` is the output of
+  `git diff --name-only --diff-filter=AM <base> <tip>` (no files → no file check). A task with a mark: fix loop —
+  rewrite those files without the mark, then `git reset --soft <base>` and commit the task again as one commit as the
+  header says; then check it again from the scope bullet.
 - Run the direct task's check command. A failure: use the fix loop.
 - Out-of-scope edits or unusable direct work: one entry in `problems.md`,
   `out of scope: <paths> (<commit hashes>)` for a scope failure, then ask the user. An out-of-scope path is
