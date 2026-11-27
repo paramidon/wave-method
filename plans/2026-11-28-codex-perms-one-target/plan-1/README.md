@@ -22,7 +22,7 @@ Merged: short hash of the merge commit into the main branch.
 | 1 | `waves/w01.md` | A, B | ✅ (fixed by E, wave 2) |
 | 2 | `waves/w02.md` | E, C (after E), D (after C) | ✅ (fixed by F, G, H, wave 3) |
 | 3 | `waves/w03.md` | F, G, H | ✅ |
-| 4 | `waves/w04.md` | I | ⬜ |
+| 4 | `waves/w04.md` | I | 🔄 since 2026-11-28 03:19 |
 
 ## Tasks
 
@@ -36,7 +36,7 @@ Merged: short hash of the merge commit into the main branch.
 | F | `codex-stop-verbatim` | F1 | 3 | high | ✅ |
 | G | `task-commit-no-bom` | F1 | 3 | high | ✅ |
 | H | `status-leftovers-listed` | F1 | 3 | high | ✅ |
-| I | `codex-fix-rehearsal` | F1 | 4 | high | ⬜ |
+| I | `codex-fix-rehearsal` | F1 | 4 | high | 🔄 |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/codex-perms-one-target-p1`
