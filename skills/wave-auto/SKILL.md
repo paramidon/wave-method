@@ -71,7 +71,7 @@ At the start, from the tools this session has (`wave-plan/layout.md`, "Environme
 - starting a session;
 - git writes: `direct`, `escalated` or `none` (`wave-plan/layout.md`, "Vendors", "Git writes in Codex"; in Claude Code
   `direct`), judged from what the environment states, never by a probe write.
-  `none` → stop `git-read-only` before any step.
+  `none` → stop `git-read-only` before any step, printed as "Stop `git-read-only`" writes it.
   `escalated` → go on: never stop because `.git` or the folder that holds the repository is not writable without
   approval;
 - the tools a task's `Needs` names (checked when a task needs one).
@@ -274,7 +274,7 @@ that its report does not list this run's own claim. Read the clock and print:
 
 ```
 ## wave-auto · <start>
-Run: <n> steps · ended by <done | rail: until <time> | rail: steps <N> | stop <code>> · <capabilities line>
+Run: <n> steps · ended by <done | rail: until <time> | rail: steps <N> | stop <code>> · <the capabilities line without "Capabilities: ">
 
 ### Steps
 
@@ -300,6 +300,8 @@ Started: <…> · Finished: <…> (<duration>)
 The Steps table has one row per step this run launched other than `navigate` and `status`, in the order launched;
 `<n>` in `Run:` is the number of its rows, counted after the table is written, never from memory. Halts lists the
 `halt` lines the navigator returned and the units halted by "Results of steps".
+When no step ran, `### Steps` holds the one line `none` instead of the table and `### Status` the one line
+`not run: no step ran`; every other part is written as the template shows.
 
 `<start>` in the title and in `Continue:` is the start as typed: for a list start the index path once `triage-ask`
 returned one, else the list verbatim; never a summary, a title of its own or a placeholder such as
@@ -318,8 +320,8 @@ Every stop prints `Stop <code>: <one line> — next: <command or action>` as the
 `Started:` line. A stop that ends the run releases the claim, then prints the report of "End of the run", without the
 `status` step when no step ran.
 
-For `git-read-only` in Codex the permission block of `wave-plan/layout.md`, "Vendors", "Permissions in Codex", follows
-the stop line, filled in for this repository, with `$wave-auto <start>` as its command.
+For `git-read-only` the stop line, in Codex the permission block, and the report are printed word for word as
+"Stop `git-read-only`" below writes them.
 
 Stops that end the run:
 
@@ -343,6 +345,112 @@ run goes on with the other units and ends with them in "Halts":
 | `tier-missing` | a step needs a model of a tier this session cannot choose and no session can be started for it | its command in both forms ("Session fallback"), in a fresh session with the models of that tier, then `/wave-auto <start>`<br>`$wave-auto <start>` |
 | `capability-missing` | a task's `Needs` names a tool this session lacks and no session can be started | the task's command in both forms ("Session fallback"), then `/wave-auto <start>`<br>`$wave-auto <start>` |
 | any other `Stop <code>` of a step (`tier-mismatch`, …) | returned by a step ("Results of steps") | the `next:` of the step's own stop line |
+
+### Stop `git-read-only`
+
+Print this stop's line, in Codex its permission block, and its report exactly as written here, in English, whatever
+the user's language: copy each line character by character and replace only each `<…>`. Translate, reword, shorten,
+merge or add nothing; keep every line, blank line and fence. The values:
+
+- `<repository>`: the main checkout of start phase 1; on Windows with backslashes, as Codex states its writable root.
+- `<parent>`: the folder that holds `<repository>`. `<home>`: `CODEX_HOME`, else `.codex` in the user's home folder.
+- `<refused path>`: `<repository>/.git` (on Windows `<repository>\.git`) when no step ran; otherwise the path of the
+  refused write, or the path in the stop line a step returned.
+- `<start>`: the start as typed ("End of the run").
+- On Windows every `/` of a path in the block becomes `\` as well: `<repository>\.codex\config.toml`,
+  `'<repository>\.codex'`, `<home>\config.toml`, `<repository>\.git\info\exclude`, as in the example below.
+
+The stop line in Codex:
+
+```
+Stop git-read-only: <refused path> — next: add the permissions below and open a new Codex chat, then /wave-auto <start> · $wave-auto <start>
+```
+
+Elsewhere:
+
+```
+Stop git-read-only: <refused path> — next: allow git and file writes in the repository and in ../<repo-folder>.worktrees/, then /wave-auto <start> · $wave-auto <start>
+```
+
+In Codex a blank line and this permission block follow the stop line, with `$wave-auto <start>` for `<command>`
+(the same block as `wave-plan/layout.md`, "Vendors", "Permissions in Codex"):
+
+````
+Permissions for Codex. This chat keeps its old ones: a change applies only to a new chat.
+
+1. `<repository>/.codex/config.toml` — create it, or add to it, with `default_permissions` above its first `[…]` line:
+
+```toml
+default_permissions = "wave"
+
+[permissions.wave]
+filesystem = { ":root" = "read", '<parent>' = "write", ":tmpdir" = "write", '<repository>/.codex' = "read" }
+```
+
+2. `<home>/config.toml` — add this, unless it already has this entry (a second one breaks the file):
+
+```toml
+[projects.'<repository>']
+trust_level = "trusted"
+```
+
+3. Add `.codex/` to `<repository>/.git/info/exclude`, then open a new Codex chat in this project and run `<command>`.
+````
+
+Then a blank line and the report of "End of the run". Example: a Codex run in `D:\work\textkit` with the start
+`Add textkit/count.py with count_words(text).` whose git writes are `none`. Its first message is:
+
+```
+Started: 2026-11-28 02:19
+Capabilities: subagents · parallel 3 · model choice (low gpt-6-luna, medium gpt-6.2-sol, high gpt-6.2-astra) · session start no · git writes none
+```
+
+and its final message, the last one of the run, is:
+
+`````
+Stop git-read-only: D:\work\textkit\.git — next: add the permissions below and open a new Codex chat, then /wave-auto Add textkit/count.py with count_words(text). · $wave-auto Add textkit/count.py with count_words(text).
+
+Permissions for Codex. This chat keeps its old ones: a change applies only to a new chat.
+
+1. `D:\work\textkit\.codex\config.toml` — create it, or add to it, with `default_permissions` above its first `[…]` line:
+
+```toml
+default_permissions = "wave"
+
+[permissions.wave]
+filesystem = { ":root" = "read", 'D:\work' = "write", ":tmpdir" = "write", 'D:\work\textkit\.codex' = "read" }
+```
+
+2. `C:\Users\me\.codex\config.toml` — add this, unless it already has this entry (a second one breaks the file):
+
+```toml
+[projects.'D:\work\textkit']
+trust_level = "trusted"
+```
+
+3. Add `.codex/` to `D:\work\textkit\.git\info\exclude`, then open a new Codex chat in this project and run `$wave-auto Add textkit/count.py with count_words(text).`.
+
+## wave-auto · Add textkit/count.py with count_words(text).
+Run: 0 steps · ended by stop git-read-only · subagents · parallel 3 · model choice (low gpt-6-luna, medium gpt-6.2-sol, high gpt-6.2-astra) · session start no · git writes none
+
+### Steps
+
+none
+
+### Halts
+
+- none
+
+### Status
+
+not run: no step ran
+
+### Next
+
+- none
+
+Started: 2026-11-28 02:19 · Finished: 2026-11-28 02:20 (1 min)
+`````
 
 ## Resume
 

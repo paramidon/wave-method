@@ -258,8 +258,10 @@ the coordinator prints the block.
 The **permission block** is the text below with every `<…>` filled in with this machine's paths: `<repository>` is the
 main checkout (the first `worktree` of `git worktree list --porcelain`), `<parent>` the folder that holds it, `<home>`
 the Codex home (`CODEX_HOME`, else `.codex` in the user's home folder). On Windows every separator is a backslash. A
-path that holds a `'` is written in double quotes with each `\` doubled. The prose is in the user's language. No skill
-writes these files.
+path that holds a `'` is written in double quotes with each `\` doubled.
+The block is printed as written, in English, whatever the user's language: only each `<…>` is replaced, and no line
+is translated, reworded, shortened or added. `wave-auto` holds the same block, kept identical, and a filled example
+(its "Stop `git-read-only`"). No skill writes these files.
 
 ````
 Permissions for Codex. This chat keeps its old ones: a change applies only to a new chat.
