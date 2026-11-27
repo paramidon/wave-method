@@ -10,7 +10,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `codex-escalated-writes` | Codex with approvals writes git again | P1, P2 | A (1), B (1), E (2), C (2), D (2) | acceptance tests of `solutions/P1-codex-escalated-writes.md` hold, 1 and 2 by the rehearsal record; the check of `solutions/lite.md` P2 holds; checker tests OK; `git diff --check main` clean | ⚠️ blocked I3, I4, I5, I6, I7, I8, I9, I10, I11, I12, I13, I14, I15, I16 | I3, I4, I5, I6, I7, I8, I9, I10, I11, I12, I13, I14, I15, I16 | `feat/codex-perms-one-target-p1/F1-codex-escalated-writes` | |
+| F1 | `codex-escalated-writes` | Codex with approvals writes git again | P1, P2 | A (1), B (1), E (2), C (2), D (2) | acceptance tests of `solutions/P1-codex-escalated-writes.md` hold, 1 and 2 by the rehearsal record; the check of `solutions/lite.md` P2 holds; checker tests OK; `git diff --check main` clean | ⚠️ blocked I3, I4, I5, I7, I8 | I3, I4, I5, I7, I8 | `feat/codex-perms-one-target-p1/F1-codex-escalated-writes` | |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -19,7 +19,7 @@ Merged: short hash of the merge commit into the main branch.
 | Wave | File | Tasks | Status |
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, B | ✅ (fixed by E, wave 2) |
-| 2 | `waves/w02.md` | E, C (after E), D (after C) | ⚠️ I3, I4, I5, I6, I7, I8, I9, I10, I11, I12, I13, I14, I15, I16 |
+| 2 | `waves/w02.md` | E, C (after E), D (after C) | ⚠️ I3, I4, I5, I7, I8 |
 
 ## Tasks
 
@@ -27,7 +27,7 @@ Merged: short hash of the merge commit into the main branch.
 |---|---|---|---|---|---|
 | A | `codex-escalation-rule` | F1 | 1 | medium | ✅ |
 | B | `skills-escalate-writes` | F1 | 1 | medium | ✅ (fixed by E, wave 2) |
-| C | `codex-escalation-rehearsal` | F1 | 2 | medium | ⚠️ I3, I4, I5, I6, I7, I8, I9, I10, I11, I12, I13, I14, I15, I16 |
+| C | `codex-escalation-rehearsal` | F1 | 2 | medium | ⚠️ I3, I4, I5, I7, I8 |
 | D | `codex-escalation-docs` | F1 | 2 | low | ✅ |
 | E | `wave-auto-stop-wording` | F1 | 2 | low | ✅ |
 
