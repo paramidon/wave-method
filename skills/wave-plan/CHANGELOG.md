@@ -23,7 +23,9 @@ and no other file carries a version. Changes since the last tag go into a line
   nothing else; a task-mode session is told which of them to read, and `wave-status` always reads the integration
   file: no Codex session of a rehearsal ever received all of the 69 KB file. Autonomous flow also gathers every
   integration branch into `integration/all-features`, which the user tests and merges into `main`; a new integration
-  branch starts from it, so a new list sees work not yet in `main`; `wave-status` shows what is not gathered.
+  branch starts from it, so a new list sees work not yet in `main`; `wave-status` shows what is not gathered. A run that
+  would create a new integration branch while `main` conflicts with the gathered work stops `target-conflict` and
+  leaves no branch behind.
 - v2.14.0 (2026-11-28) — the flow form `/wave-run <plan folder> flow autonomous` switches a plan of an index part to the
   index's shared `integration/<topic>` instead of `integration/<plan>` (`layout.md`, "Names"); `status_check.py`
   reports `flow-target` for an index part whose `target:` names another branch.
