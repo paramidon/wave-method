@@ -9,7 +9,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `split-shared-reference` | A Codex session can read the whole shared reference | P1, P2 | A (1), B (1), C (1), D (1), E (2), F (2) | acceptance tests of `solutions/P1-split-layout.md` hold (test 4 as `solutions/P2-read-one-per-call.md` changes its words), 7 by the rehearsal record; acceptance tests of P2 hold, 5 by run 2 of the record; checker tests and `test_layout.py` OK; `git diff --check main` clean | 👀 review | review | `feat/split-layout-reference/F1-split-shared-reference` | |
+| F1 | `split-shared-reference` | A Codex session can read the whole shared reference | P1, P2 | A (1), B (1), C (1), D (1), E (2), F (2) | acceptance tests of `solutions/P1-split-layout.md` hold (test 4 as `solutions/P2-read-one-per-call.md` changes its words), 7 by the rehearsal record; acceptance tests of P2 hold, 5 by run 2 of the record; checker tests and `test_layout.py` OK; `git diff --check main` clean | ✅ merged | | `feat/split-layout-reference/F1-split-shared-reference` | 11be3c8 |
 
 Merged: short hash of the merge commit into the main branch.
 
