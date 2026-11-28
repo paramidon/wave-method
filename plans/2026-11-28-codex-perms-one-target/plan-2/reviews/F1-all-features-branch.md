@@ -1,16 +1,25 @@
 # F1 · One branch gathers all autonomous work
 
 - Branch: `feat/codex-perms-one-target-p2/F1-all-features-branch` · worktree: `D:\Documents\orbits\wave-method.worktrees\codex-perms-one-target-p2-F1`
+- 👀 review since 2026-11-29 00:42
+
+## Essence
+
+Before, the autonomous work of each list stayed in its own `integration/<topic>` branch and a new list was planned against `main` only. After the merge every integration branch is gathered into `integration/all-features`, new integration branches start from it, and you test that one branch and merge it into `main` yourself.
 
 ## How to test
 
-- A: none
-- B: run `python skills/wave-plan/scripts/status_check.py <folder>` on a plan folder whose README has `- Flow: autonomous · target: integration/all-features` → one `flow-target` line saying that the branch gathers every integration branch; with the target `integration/all-features-x` → no line
-- C: run an autonomous wave in a repository without `integration/<name>` → `integration/all-features` appears with its worktree, `integration/<name>` starts from it, the report has `All features:` lines after `Flow:` and offers `git merge --no-ff integration/all-features`
-- D: run `/wave-triage flow autonomous <list>` where an `integration/<x>` branch has commits that `main` lacks → `integration/all-features` appears before the code is read and the answer ends with an `All features:` line
-- E: run `/wave-status` in a repository with an `integration/<x>` branch → a block `## integration/all-features`; before the first sync it says `not created yet` and lists the branch under `Not gathered`
-- F: open README, "Overnight runs (autonomous flow)" → a subsection "All features in one branch", and "In the morning" uses `integration/all-features`
-- G: open `docs/rehearsals/all-features.md` → six scenarios, each with the result pass
+1. In a repository that has an `integration/<topic>` branch with commits not in `main`, install this branch's skills (`install.ps1 -Target <repository>`) and run `/wave-status` → a block `## integration/all-features` says `not created yet` and lists that branch under `Not gathered`.
+2. Run any autonomous step that writes (the next wave of that index, or `/wave-auto <a small list>`) → its report has `All features: integration/all-features <hash> — brought in integration/<topic>`, and `/wave-status` then shows `Not gathered: none`.
+3. Plan a new list in autonomous flow there → the new `integration/<new topic>` already contains the older list's work.
+4. In a scratch repository where `main` changed differently a line that an integration branch changed, start a new autonomous plan → `Stop target-conflict` names the file and the `integration-all-features` worktree, and `git branch` lists no new integration branch; after you resolve and commit there, the same command goes on.
+5. Open `docs/rehearsals/all-features.md` → scenarios 1–9 and one extra check, each with the result pass.
+
+## Worth a look
+
+- A conflict between `main` and the gathered work now stops a run (your decision of 2026-11-28); you resolve it in the `integration-all-features` worktree.
+- Every `integration/*` branch is gathered, old ones too (the game repository's `integration/burger-truck-prologue` on its first autonomous run). Renaming a branch outside `integration/` keeps it out.
+- No skill was run end to end: only the git commands were rehearsed, in Git Bash.
 
 ## Tasks
 
@@ -21,3 +30,11 @@
 - E (wave 2) — `wave-status` shows what `integration/all-features` holds, what is not gathered, who holds its claim and what to merge; `wave-auto` names the branch.
 - F (wave 2) — The README, the examples and the changelog explain that the user tests `integration/all-features` and merges it into `main`.
 - G (wave 2) — A rehearsal record shows that the git commands of the sync work in the six acceptance scenarios.
+- H (wave 3) — A run that would create an integration branch while `main` conflicts with the gathered work stops, removes the branch it just made and says where to resolve; a stop report lists the `All features:` lines; the merged-feature check also looks at `main`.
+- I (wave 3) — `wave-status` prints the command that releases a left-over all-features claim, also when there are no plans.
+- J (wave 3) — The README keeps the six auto-approval conditions in their section and shows one picture around `integration/all-features`.
+- K (wave 3) — The rehearsal record shows that the conflict stop, the run after resolving it and the merged-feature check work as written.
+
+## Check
+
+Green on eeb00e0 with `main` 69f853a in the branch: `test_status_check.py` 46 OK, `test_layout.py` 7 OK, examples' status checks print nothing, `git diff --check main` clean.

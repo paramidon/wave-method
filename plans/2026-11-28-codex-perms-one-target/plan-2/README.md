@@ -10,7 +10,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `all-features-branch` | One branch gathers all autonomous work | P2, P3, P4, P5, P6, P7 | A (1), B (1), C (2), D (2), E (2), F (2), G (2), H (3), I (3), J (3), K (3) | acceptance tests 1–6 of `solutions/P2-all-features-branch.md` hold by the rehearsal record `docs/rehearsals/all-features.md`; tests 7 and 8 green; every skill edit of the solution's "Algorithm" is in place; examples' status checks print nothing; `git diff --check main` clean; acceptance tests 7 and 8 of `solutions/P3-new-branch-conflict.md` and the check of P5 hold by the same record (scenarios 7–9); the checks of `solutions/lite.md` P4, P6, P7 hold | ⚠️ blocked I2, I3, I4, I5, I6, I7 → wave 3 | wave 3 | `feat/codex-perms-one-target-p2/F1-all-features-branch` | |
+| F1 | `all-features-branch` | One branch gathers all autonomous work | P2, P3, P4, P5, P6, P7 | A (1), B (1), C (2), D (2), E (2), F (2), G (2), H (3), I (3), J (3), K (3) | acceptance tests 1–6 of `solutions/P2-all-features-branch.md` hold by the rehearsal record `docs/rehearsals/all-features.md`; tests 7 and 8 green; every skill edit of the solution's "Algorithm" is in place; examples' status checks print nothing; `git diff --check main` clean; acceptance tests 7 and 8 of `solutions/P3-new-branch-conflict.md` and the check of P5 hold by the same record (scenarios 7–9); the checks of `solutions/lite.md` P4, P6, P7 hold | 👀 review | review | `feat/codex-perms-one-target-p2/F1-all-features-branch` | |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -19,8 +19,8 @@ Merged: short hash of the merge commit into the main branch.
 | Wave | File | Tasks | Status |
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, B | ✅ |
-| 2 | `waves/w02.md` | C, D, E, F, G | ⚠️ I2, I3, I4, I5, I6, I7 → wave 3 |
-| 3 | `waves/w03.md` | H, I, J, K (after H) | 🔄 since 2026-11-29 00:34 |
+| 2 | `waves/w02.md` | C, D, E, F, G | ✅ (fixed by H, I, J, wave 3) |
+| 3 | `waves/w03.md` | H, I, J, K (after H) | ✅ |
 
 ## Tasks
 
@@ -28,15 +28,15 @@ Merged: short hash of the merge commit into the main branch.
 |---|---|---|---|---|---|
 | A | `all-features-layout` | F1 | 1 | medium | ✅ |
 | B | `reserved-target-check` | F1 | 1 | low | ✅ |
-| C | `wave-run-syncs` | F1 | 2 | medium | ⚠️ I2, I3, I4 → H |
+| C | `wave-run-syncs` | F1 | 2 | medium | ✅ (fixed by H, wave 3) |
 | D | `plan-triage-sync` | F1 | 2 | medium | ✅ |
-| E | `status-shows-all-features` | F1 | 2 | medium | ⚠️ I5 → I |
-| F | `all-features-docs` | F1 | 2 | medium | ⚠️ I6, I7 → J |
+| E | `status-shows-all-features` | F1 | 2 | medium | ✅ (fixed by I, wave 3) |
+| F | `all-features-docs` | F1 | 2 | medium | ✅ (fixed by J, wave 3) |
 | G | `all-features-rehearsal` | F1 | 2 | medium | ✅ |
-| H | `stop-on-gathered-conflict` | F1 | 3 | medium | 🔄 |
-| I | `status-claim-command` | F1 | 3 | low | 🔄 |
-| J | `auto-approval-readme` | F1 | 3 | low | 🔄 |
-| K | `gathered-conflict-rehearsal` | F1 | 3 | medium | 🔄 |
+| H | `stop-on-gathered-conflict` | F1 | 3 | medium | ✅ |
+| I | `status-claim-command` | F1 | 3 | low | ✅ |
+| J | `auto-approval-readme` | F1 | 3 | low | ✅ |
+| K | `gathered-conflict-rehearsal` | F1 | 3 | medium | ✅ |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/codex-perms-one-target-p2`
