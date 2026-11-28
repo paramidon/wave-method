@@ -37,7 +37,8 @@ with `branch refs/heads/triage/<topic>`.
 ## What to read
 
 Of the skill files, read `wave-plan/layout.md`, then the `layout-*.md` files beside it that its "Who reads what"
-lists for `wave-status`: each whole, with a command that reads that file alone, never by a search or a line range.
+lists for `wave-status`: each whole, in a tool call of its own that prints that file and nothing else, never by a search
+or a line range.
 
 Of the plans, read only the following, according to `layout.md`, "Who reads what":
 

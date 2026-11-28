@@ -19,8 +19,9 @@ and no other file carries a version. Changes since the last tag go into a line
   `wave-run/task-mode.md`, "Commit rules", which `wave-run` tells it to read first and on its own. Before, they were
   only in the launch header in the middle of `wave-run/SKILL.md`, which a read cut by Codex's output limit never showed.
   The shared reference `wave-plan/layout.md` is split into files of at most 16000 bytes (`layout.md` says which file
-  holds which section and who reads it), and every skill reads them whole, one per command: no Codex session of a
-  rehearsal ever received all of the 69 KB file.
+  holds which section and who reads it), and every skill reads them whole, each in a tool call of its own that prints
+  nothing else; a task-mode session is told which of them to read, and `wave-status` always reads the integration
+  file: no Codex session of a rehearsal ever received all of the 69 KB file.
 - v2.14.0 (2026-11-28) — the flow form `/wave-run <plan folder> flow autonomous` switches a plan of an index part to the
   index's shared `integration/<topic>` instead of `integration/<plan>` (`layout.md`, "Names"); `status_check.py`
   reports `flow-target` for an index part whose `target:` names another branch.

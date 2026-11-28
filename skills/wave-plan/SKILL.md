@@ -13,10 +13,10 @@ folder (`wave-plan/layout.md`, "Skill paths").
 
 ## Layout
 Read `wave-plan/layout.md` first, then the `layout-*.md` files beside it that its "Who reads what" lists for
-`wave-plan`: each whole, with a command that reads that file alone, never by a search or a line range (a long output
-is cut in the middle). Together they are the single source of truth for the plan folder layout, which file holds what
-and when it is created, who reads what, model tiers, branch names, status rules, the problem-log format and the Markdown
-rules; this skill does not repeat them.
+`wave-plan`: each whole, in a tool call of its own that prints that file and nothing else, never by a search or a line
+range (a long output is cut in the middle). Together they are the single source of truth for the plan folder layout,
+which file holds what and when it is created, who reads what, model tiers, branch names, status rules, the problem-log
+format and the Markdown rules; this skill does not repeat them.
 
 ## Input
 Pipeline: `wave-triage` → `wave-plan` (one run per part, fresh session each) → `wave-run`.

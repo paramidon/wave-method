@@ -18,10 +18,12 @@ quotes inside these files is found the same way.
 | `layout-integration.md` | Integration target · Target claim · Wait · Take over · Planning in autonomous flow · Assumed readings · Chained parts and the integration branch |
 | `layout-coordinated.md` | Coordinated runs · Steps · Coordinator claim |
 
-**Read every skill file whole**, each with a command that reads that file alone: never by a search, a line range or the
-headings only, and never two skill files in one command. Codex cuts a long output in the middle, and a rule you did not
-receive still binds you; when an output says it was cut, read the missing lines before you go on. Read the files your
-row of "Who reads what" lists before you act, and any other file before the first step that needs a section of it.
+**Read every skill file whole**, each in a tool call of its own that prints that file and nothing else: never by a search,
+a line range or the headings only, never two skill files in one tool call, and never a skill file together with the
+output of another command. A script that runs several commands is one tool call. Codex cuts a long output in the middle,
+and a rule you did not receive still binds you; when an output says it was cut, read the missing lines before you go on.
+Read the files your row of "Who reads what" lists before you act, and any other file before the first step that needs a
+section of it.
 
 ## Who reads what
 Read only what the table lists. A file that does not exist means there is nothing of that kind yet.
@@ -50,7 +52,7 @@ read none of them; a coordinated step subagent reads its skill's row):
 | task-mode session | `layout-agents.md` | a coordinated run: `layout-coordinated.md`; Codex: `layout-codex.md` |
 | `wave-plan` | `layout-plans.md`, `layout-agents.md`, `layout-flow.md` | autonomous flow of planning: `layout-integration.md`; a coordinated run: `layout-coordinated.md`; Codex: `layout-codex.md` |
 | `wave-triage` coordinator | `layout-plans.md`, `layout-agents.md`, `layout-flow.md` | autonomous flow of planning: `layout-integration.md`; a coordinated run: `layout-coordinated.md`; Codex: `layout-codex.md` |
-| `wave-status` | `layout-plans.md`, `layout-flow.md` | a plan or a triage in autonomous flow: `layout-integration.md` |
+| `wave-status` | `layout-plans.md`, `layout-flow.md`, `layout-integration.md` | — |
 | `wave-auto` coordinator | `layout-agents.md`, `layout-flow.md`, `layout-integration.md`, `layout-coordinated.md` | Codex: `layout-codex.md` |
 
 A wave file holds everything its wave needs. If something is missing, that is a defect of the plan: record it in `problems.md` and do not look for it in other waves, `history.md` or `archive/`.

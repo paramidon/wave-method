@@ -12,16 +12,16 @@ Skill paths such as `wave-plan/layout.md` are relative to the wave skills folder
 folder (`wave-plan/layout.md`, "Skill paths").
 
 **A task-mode session** (arguments `… task <ID>`): read `wave-run/task-mode.md` next, before any other file, whole and
-with a command that reads that file alone (read together with long files, its middle can be cut). Its "Commit rules"
-cover every commit of such a session, which gets no launch header (step 4).
+in a tool call of its own that prints that file and nothing else (read together with long files, its middle can be
+cut). Its "Commit rules" cover every commit of such a session, which gets no launch header (step 4).
 
 ## Layout
 
 Read `wave-plan/layout.md` first, then the `layout-*.md` files beside it that its "Who reads what" lists for your
-role: each whole, with a command that reads that file alone, never by a search or a line range (a long output is cut
-in the middle). Together they are the single source of truth for the plan folder layout, **what the coordinator
-reads**, model tiers, branch and worktree names, status rules, "Running waves", the problem-log format and the
-Markdown rules, "Main readiness", "Feature review" and "Archive"; this skill does not repeat them.
+role: each whole, in a tool call of its own that prints that file and nothing else, never by a search or a line range
+(a long output is cut in the middle). Together they are the single source of truth for the plan folder layout, **what
+the coordinator reads**, model tiers, branch and worktree names, status rules, "Running waves", the problem-log format
+and the Markdown rules, "Main readiness", "Feature review" and "Archive"; this skill does not repeat them.
 
 Arguments: the plan folder and the wave number. Without a number, take the first wave with status ⬜ or ❌; if
 there is none but a feature is `👀 review`, offer the ready features for review (see `wave-run/merge.md`).
