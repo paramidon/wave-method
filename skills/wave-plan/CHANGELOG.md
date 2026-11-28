@@ -15,7 +15,9 @@ and no other file carries a version. Changes since the last tag go into a line
   subject or new file starts with one back to its fix loop. `wave-status` takes leftover worktrees only from
   `git worktree list` and suggests `git worktree prune` for one whose folder is gone. `wave-run` sends a task whose
   commit subject does not start `<plan> <feature-id> / <task-id>: ` back to its fix loop, and the launch header and
-  task mode say that `<plan>` is the plan's slug, not the project's name.
+  task mode say that `<plan>` is the plan's slug, not the project's name. A task-mode session reads its commit rules in
+  `wave-run/task-mode.md`, "Commit rules", which `wave-run` tells it to read first and on its own. Before, they were
+  only in the launch header in the middle of `wave-run/SKILL.md`, which a read cut by Codex's output limit never showed.
 - v2.14.0 (2026-11-28) — the flow form `/wave-run <plan folder> flow autonomous` switches a plan of an index part to the
   index's shared `integration/<topic>` instead of `integration/<plan>` (`layout.md`, "Names"); `status_check.py`
   reports `flow-target` for an index part whose `target:` names another branch.
