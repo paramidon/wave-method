@@ -8,8 +8,8 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `task-commit-prefix` | A task commit subject that does not name the plan is not merged | P1 | A (1) | acceptance tests of `solutions/P1-task-commit-subject.md` hold; checker tests OK; `git diff --check main` clean | ⬜ | wave 1 | | |
-| F2 | `limitations-wave-end` | README Limitations agree about the end of a wave in Codex | P2 | B (1) | the check of `solutions/lite.md` P2 holds; `git diff --check main` clean | ⬜ | wave 1 | | |
+| F1 | `task-commit-prefix` | A task commit subject that does not name the plan is not merged | P1 | A (1) | acceptance tests of `solutions/P1-task-commit-subject.md` hold; checker tests OK; `git diff --check main` clean | ✅ merged | | `feat/task-subject-slug/F1-task-commit-prefix` | 7a9c54c |
+| F2 | `limitations-wave-end` | README Limitations agree about the end of a wave in Codex | P2 | B (1) | the check of `solutions/lite.md` P2 holds; `git diff --check main` clean | ✅ merged | | `feat/task-subject-slug/F2-limitations-wave-end` | 0cef67f |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -17,14 +17,14 @@ Merged: short hash of the merge commit into the main branch.
 
 | Wave | File | Tasks | Status |
 |---|---|---|---|
-| 1 | `waves/w01.md` | A, B | ⬜ |
+| 1 | `waves/w01.md` | A, B | ✅ (I1–I4 accepted by the user) |
 
 ## Tasks
 
 | ID | Slug | Feature | Wave | Complexity | Status |
 |---|---|---|---|---|---|
-| A | `check-commit-subject` | F1 | 1 | medium | ⬜ |
-| B | `limitations-wave-end` | F2 | 1 | low | ⬜ |
+| A | `check-commit-subject` | F1 | 1 | medium | ✅ (I1, I2 accepted) |
+| B | `limitations-wave-end` | F2 | 1 | low | ✅ (I3, I4 accepted) |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/task-subject-slug` and reach
