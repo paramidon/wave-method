@@ -9,7 +9,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `all-features-branch` | One branch gathers all autonomous work | P2 | A (1), B (1), C (2), D (2), E (2), F (2), G (2) | acceptance tests 1–6 of `solutions/P2-all-features-branch.md` hold by the rehearsal record `docs/rehearsals/all-features.md`; tests 7 and 8 green; every skill edit of the solution's "Algorithm" is in place; examples' status checks print nothing; `git diff --check main` clean | 🔄 | wave 1 | `feat/codex-perms-one-target-p2/F1-all-features-branch` | |
+| F1 | `all-features-branch` | One branch gathers all autonomous work | P2 | A (1), B (1), C (2), D (2), E (2), F (2), G (2) | acceptance tests 1–6 of `solutions/P2-all-features-branch.md` hold by the rehearsal record `docs/rehearsals/all-features.md`; tests 7 and 8 green; every skill edit of the solution's "Algorithm" is in place; examples' status checks print nothing; `git diff --check main` clean | 🔄 | wave 2 | `feat/codex-perms-one-target-p2/F1-all-features-branch` | |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -17,15 +17,15 @@ Merged: short hash of the merge commit into the main branch.
 
 | Wave | File | Tasks | Status |
 |---|---|---|---|
-| 1 | `waves/w01.md` | A, B | 🔄 since 2026-11-28 19:06 |
+| 1 | `waves/w01.md` | A, B | ✅ |
 | 2 | `waves/w02.md` | C, D, E, F, G | ⬜ |
 
 ## Tasks
 
 | ID | Slug | Feature | Wave | Complexity | Status |
 |---|---|---|---|---|---|
-| A | `all-features-layout` | F1 | 1 | medium | 🔄 |
-| B | `reserved-target-check` | F1 | 1 | low | 🔄 |
+| A | `all-features-layout` | F1 | 1 | medium | ✅ |
+| B | `reserved-target-check` | F1 | 1 | low | ✅ |
 | C | `wave-run-syncs` | F1 | 2 | medium | ⬜ |
 | D | `plan-triage-sync` | F1 | 2 | medium | ⬜ |
 | E | `status-shows-all-features` | F1 | 2 | medium | ⬜ |
