@@ -97,6 +97,29 @@ class StatusCheckTest(unittest.TestCase):
         result = self.run_check(readme)
         self.assertEqual((0, ""), (result.returncode, result.stdout))
 
+    def test_flow_target_all_features_raw_plan(self):
+        readme = README.replace("# Test plan\n", "# Test plan\n\n- Flow: autonomous · target: integration/all-features\n")
+        result = self.run_check(readme)
+        self.assertEqual(1, result.stdout.count("\n"), result.stdout)
+        self.assertIn("flow-target", result.stdout)
+        self.assertIn("integration/all-features gathers every integration branch", result.stdout)
+        self.assert_rule("flow-target", readme)
+
+    def test_flow_target_all_features_index_part(self):
+        readme = README.replace("# Test plan\n", "# Test plan\n\n"
+                                "- Index: `plans/2026-11-27-test-plan/index.md` part 3\n"
+                                "- Flow: autonomous · target: integration/all-features\n")
+        result = self.run_check(readme)
+        self.assertEqual(1, result.stdout.count("\n"), result.stdout)
+        self.assertIn("flow-target", result.stdout)
+        self.assertIn("integration/all-features gathers every integration branch", result.stdout)
+        self.assertNotIn("targets integration/test-plan", result.stdout)
+
+    def test_flow_target_all_features_prefix_only(self):
+        readme = README.replace("# Test plan\n", "# Test plan\n\n- Flow: autonomous · target: integration/all-features-x\n")
+        result = self.run_check(readme)
+        self.assertEqual((0, ""), (result.returncode, result.stdout))
+
     def test_replans_escalated(self):
         readme = README.replace("# Test plan\n", "# Test plan\n\n- Re-plans:\n"
                                 "  - 2026-11-01 at abc1234, 10:00 – 10:10: old free text\n"
