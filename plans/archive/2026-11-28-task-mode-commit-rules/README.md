@@ -8,7 +8,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `task-mode-commit-rules` | A task-mode session gets the commit rules even when its reads are cut | P1 | A (1), B (1) | acceptance tests of `solutions/P1-task-mode-commit-rules.md` hold; checker tests OK; `git diff --check main` clean | 👀 review | review | `feat/task-mode-commit-rules/F1-task-mode-commit-rules` | |
+| F1 | `task-mode-commit-rules` | A task-mode session gets the commit rules even when its reads are cut | P1 | A (1), B (1) | acceptance tests of `solutions/P1-task-mode-commit-rules.md` hold; checker tests OK; `git diff --check main` clean | ✅ merged | | `feat/task-mode-commit-rules/F1-task-mode-commit-rules` | `95e36a6` |
 
 Merged: short hash of the merge commit into the main branch.
 
