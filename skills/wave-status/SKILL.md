@@ -72,6 +72,12 @@ Of the plans, read only the following, according to `layout.md`, "Who reads what
   `git branch --merged <main> "feat/*"`.
 - `git for-each-ref --format="%(refname)" refs/wave-method/claims/auto/` and, for each ref,
   `git cat-file -p <ref>` (coordinator claims of `wave-auto`).
+- `git for-each-ref --format="%(refname:short)" refs/heads/integration/`; when that prints `integration/all-features`
+  (`layout.md`, "All-features branch"): `git rev-list --count <main branch>..integration/all-features`, its worktree
+  path from `git worktree list --porcelain` (the entry with `branch refs/heads/integration/all-features`), and for
+  every other printed branch `<x>`: `git merge-base --is-ancestor <x> integration/all-features` and, when that fails,
+  `git rev-list --count integration/all-features..<x>`. And
+  `git cat-file -p refs/wave-method/claims/integration/all-features` when that ref exists.
 - The main branch name, once, before writing anything: `main` when
   `git rev-parse --verify --quiet refs/heads/main` succeeds, else `master` when
   `git rev-parse --verify --quiet refs/heads/master` succeeds (`layout.md`, "Names"). This name is
@@ -119,7 +125,10 @@ Feature status comes first: the user reads it before anything about waves.
   came from.
 - `Integration:` autonomous flow only: `integration/<name>` — `<N>` commits not in `<main branch>`; review
   `git diff <main branch>...integration/<name>`, then merge it yourself in the main checkout
-  (`git merge --no-ff integration/<name>`); or `in <main branch>` when N is 0, or `not created yet`. When
+  (`git merge --no-ff integration/<name>`); or `in <main branch>` when N is 0, or `not created yet`. When the
+  integration branch has commits `<main branch>` lacks and `integration/all-features` exists, append
+  ` · in integration/all-features` when `integration/<name>` is an ancestor of it, otherwise
+  ` · not in integration/all-features yet`. When
   `refs/wave-method/claims/integration/<name>` exists, add `· claimed by <holder line>` (`git cat-file -p <that ref>`,
   `layout.md`, "Target claim").
 - `Merged, not recorded:` a feature branch merged into `<main>` whose row is not `✅ merged` (the user merged it);
@@ -141,6 +150,9 @@ Feature status comes first: the user reads it before anything about waves.
   `git update-ref -d refs/wave-method/claims/integration/<name>`, once the user is sure no run holds it.
   A coordinator claim (`refs/wave-method/claims/auto/<name>`, `wave-auto`) is a leftover too: suggest
   `git update-ref -d refs/wave-method/claims/auto/<name>`, once the user is sure no `wave-auto` session runs.
+  The all-features claim (`refs/wave-method/claims/integration/all-features`, "All-features sync") is a leftover when
+  it exists: suggest `git update-ref -d refs/wave-method/claims/integration/all-features`, once the user is sure no run
+  syncs (a sync takes seconds).
   Never a triage in progress: neither its branch nor its worktree, which holds records not committed yet. A triage
   worktree or branch whose index is on `<main branch>` (its `finish` merged it) is a leftover:
   `git worktree remove <absolute worktree path>`, then `git branch -d triage/<topic>`.
@@ -164,6 +176,23 @@ Then report each triage in progress in its own block (Template, `## <index path>
   problems, once each, in table order>`; otherwise → `waiting for finish`.
 - `Next:` the header has `- Flow: autonomous` → `/wave-auto <index path>` · `$wave-auto <index path>`; otherwise
   `wait: a wave-triage session is writing <index path>`.
+
+Then, when the `git for-each-ref` of `refs/heads/integration/` ("What to read") printed any branch, report the block
+`## integration/all-features` (Template), once, after the triage blocks and before `## Index parts`:
+
+- `Branch:` `<N>` commits not in `<main branch>`, or `in <main branch>` when N is 0, then the worktree path, or
+  `no worktree` when `git worktree list --porcelain` has none; only `not created yet` when `integration/all-features`
+  does not exist.
+- `Not gathered:` every other `integration/*` branch that is not an ancestor of `integration/all-features`, as
+  `integration/<x>` (`<k>` commits), separated by commas, then `— the next autonomous run gathers them; one that
+  conflicts is merged by hand in the worktree: git merge --no-ff <branch>`; `none` when there is no such branch. While
+  `integration/all-features` does not exist, list every printed branch, without a commit count.
+- `Claimed by:` the holder line of `refs/wave-method/claims/integration/all-features`; the line is printed only when
+  that ref exists.
+- `Next:` the first that applies: the branch is missing → `created by the next autonomous run`; N > 0 → test in
+  `<worktree path>` (left out when there is no worktree), review `git diff <main branch>...integration/all-features`,
+  then merge it yourself in the main checkout: `git merge --no-ff integration/all-features`; every other branch is
+  gathered → `nothing to merge`; otherwise → `see Not gathered`.
 
 ### Template
 
@@ -203,6 +232,13 @@ Ready for review:
 - Phase: <waiting for answers · clusters without records: <names> · waiting for finish>
 - Next: <command, both forms · wait: …>
 
+## integration/all-features
+
+- Branch: <N> commits not in <main branch> · `<worktree path>` · or: not created yet
+- Not gathered: `integration/<x>` (<k> commits), … · or: none
+- Claimed by: <holder line>
+- Next: <as the block's `Next:` rule says>
+
 ## Index parts
 
 | Index | Part | Plan when | Met | Command |
@@ -213,17 +249,20 @@ Started: <YYYY-MM-DD HH:MM> · Finished: <YYYY-MM-DD HH:MM> (<duration>)
 ````
 
 - One `## ` block per plan: plan folders under `plans/` first, then plans found only on their tracking branch. Then
-  one block per triage in progress, always with its three lines. `<flow>` is `manual`, or
+  one block per triage in progress, always with its three lines. Then the `## integration/all-features` block, once,
+  when any `integration/*` branch exists. `<flow>` is `manual`, or
   `autonomous · target: integration/<name>` followed by ` · manual review: <F-IDs>` when that list is not empty.
 - With no plan, no index and no triage in progress, the report between its `Started:` line and its times line is the
   one line `No plans, indexes or triages in progress.` and the line `- Next: /wave-auto <list> · $wave-auto <list>`
-  (or `/wave-triage <list> · $wave-triage <list>` to triage only).
+  (or `/wave-triage <list> · $wave-triage <list>` to triage only), followed by the `## integration/all-features` block
+  when any `integration/*` branch exists.
 - Always printed: the opening `Started:` line, the plan header, `Tracking branch`, `Features`, the table,
   `Waves`, `Next`, the times line.
   `Merged, not in <main branch>:` and `Integration:`: autonomous flow only, always there (`none`, `not created
   yet`). `Ready for review:`: when a feature is `👀 review`. `Merged, not recorded`, `Last stop`, `Re-plans`,
-  `Inconsistencies`, `Leftovers`: only when they have content. `## Index parts`: when an index has a part
-  without a plan folder.
+  `Inconsistencies`, `Leftovers`: only when they have content. `## integration/all-features`: when any `integration/*`
+  branch exists, with its `Branch`, `Not gathered` and `Next` lines, and `Claimed by` only when the claim ref exists.
+  `## Index parts`: when an index has a part without a plan folder.
 - `## Index parts`: after the table, `Coordinator claims:` with one line per ref, `<name>: <holder line>`, or `none`
   when there is no ref. For every index with an unplanned part or an unfinished plan, the Command cell also gives
   `/wave-auto <index path>` · `$wave-auto <index path>`, the alternative that runs everything from one session.
@@ -250,7 +289,9 @@ The commands in this subsection are suggestions for the user's report only. Do n
 
 Compare the report with "Template": the first line is `Started: <YYYY-MM-DD HH:MM>`; every plan has its header,
 `Tracking branch`, `Features`, the table, `Waves` and `Next` lines, in this order; every triage in progress has its
-block with its three lines; the last line is the `Started: … · Finished: …` line. In autonomous flow the
+block with its three lines; when any `integration/*` branch exists, the `## integration/all-features` block stands
+once, after the triage blocks and before `## Index parts`, with its `Branch`, `Not gathered` and `Next` lines (and
+`Claimed by` when the claim ref exists); the last line is the `Started: … · Finished: …` line. In autonomous flow the
 `Merged, not in <main branch>:` label appears exactly once per plan, with the name resolved in "What to read"
 (`Merged, not in master:` in a repository whose main branch is `master`), followed by one full merged block per
 feature or `none`, and every command of the report names that same branch. If something is missing, merged into
@@ -273,8 +314,11 @@ Use the first rule that applies:
    feature (`wave-run` then stops `feature-unmerged`).
 5. The first ⬜ wave whose earlier waves are ✅, ⚠️ or ➖:
    `/wave-run <plan folder> <N>` · `$wave-run <plan folder> <N>`.
-6. Autonomous flow, no wave ⬜ or 🔄, and the integration branch has commits `<main branch>` lacks: review
-   `git diff <main branch>...integration/<name>`, then merge it yourself: `git merge --no-ff integration/<name>`.
+6. Autonomous flow, no wave ⬜ or 🔄, and the integration branch has commits `<main branch>` lacks: when
+   `integration/<name>` is an ancestor of `integration/all-features`, review
+   `git diff <main branch>...integration/all-features`, then merge it yourself:
+   `git merge --no-ff integration/all-features`; otherwise review `git diff <main branch>...integration/<name>`, then
+   merge it yourself: `git merge --no-ff integration/<name>`.
 7. Every feature merged: `finished; archived by the last wave-run`, or the suggested archive command if the
    plan is not archived. In autonomous flow only once the integration branch is in `<main branch>`.
 
