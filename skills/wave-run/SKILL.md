@@ -11,6 +11,10 @@ always (`wave-plan/layout.md`, "Language"). Start and end time of the run: `wave
 Skill paths such as `wave-plan/layout.md` are relative to the wave skills folder, the parent of this skill's
 folder (`wave-plan/layout.md`, "Skill paths").
 
+**A task-mode session** (arguments `… task <ID>`): read `wave-run/task-mode.md` next, before any other file, whole and
+with a command that reads that file alone (read together with long files, its middle can be cut). Its "Commit rules"
+cover every commit of such a session, which gets no launch header (step 4).
+
 ## Layout
 
 Read `wave-plan/layout.md` first: plan folder layout, **what the coordinator reads**, model
@@ -219,7 +223,7 @@ For each feature that has a task in this wave:
 |---|---|
 | Launch groups | Group 1 is every task whose `After` is `—`. A task starts when every task in its `After` is in its feature branch and the check command is green. A group launches at once, up to the parallel limit; the rest start as earlier tasks return. Without parallel subagents, its tasks run one after another with the same worktrees and checks. |
 | Placement | A task runs **direct** (feature worktree, feature branch) unless another task of its feature is in the same group; then each such task gets a task worktree and branch (`layout.md`, "Names"). Direct tasks of different features may share a group. |
-| Task mode | A task that step 1 sent to task mode is prepared in its worktree but not launched (`task-mode.md`). |
+| Task mode | A task that step 1 sent to task mode is prepared in its worktree but not launched (`task-mode.md`). It gets no launch header: `task-mode.md`, "Commit rules", repeats the header's commit rules, so change both together. |
 
 Autonomous flow: before each launch group, skip tasks as `autonomous.md`, "Skipped tasks", says.
 
@@ -235,6 +239,8 @@ Model = the task's complexity tier. Launch each task as a subagent with this hea
 (the first line only for a `medium` or `high` task, the second only for such a task where the vendor states no model
 ID: `layout.md`, "Tier gate"); the `Git writes:` line is there only in Codex (`layout.md`, "Vendors", "Git writes in
 Codex"):
+Fill in every `<…>` of the header before launching: `<plan>` is the README header's `slug:` value, never the
+project's name, the README title or the plan folder name (`layout.md`, "Names").
 
 ```
 Required tier: <complexity> — <models of that tier or higher>. Stop if this session runs a weaker model.
@@ -249,7 +255,8 @@ it that the task names (paths are relative to the plan folder); do not read othe
 Work only in the working folder. Do not edit anything under plans/. When done, commit your changes on this
 branch: add every file you created or changed for the task by name (git add <file> …; never git add -A, git add .
 or git commit -a), and never commit generated files (bytecode, caches, build or test output). Use the message
-"<plan> <feature-id> / <task-id>: <short>", ending with one trailer block: a blank line, then
+"<plan> <feature-id> / <task-id>: <short>" for every commit, copying its start "<plan> <feature-id> / <task-id>: "
+exactly (<plan> is the plan's slug, not the project's name), and end it with one trailer block: a blank line, then
 "Wave-Model: <the exact model ID you run on>" and any other trailer (Co-Authored-By …) on the lines right
 after it, with no blank line between them. Write the message and every file as UTF-8 without a byte order
 mark: commit with git commit -m "<subject>" --trailer "Wave-Model: <model ID>" (one more --trailer per other
@@ -302,6 +309,14 @@ Problems: **[wave <N> / task <ID> / feature <F>] <essence>** — where: <file:li
   `git diff --name-only --diff-filter=AM <base> <tip>` (no files → no file check). A task with a mark: fix loop —
   rewrite those files without the mark, then `git reset --soft <base>` and commit the task again as one commit as the
   header says; then check it again from the scope bullet.
+- **Commit subject.** List `git log --no-merges --format="%h %s" <base>..<tip>` (`<base>` and `<tip>` as in the
+  bullet above). After the hash and one space every line must start with `<plan> <feature-id> / <task-id>: `, compared
+  character by character, `<plan>` being the README header's `slug:` value. Auto-approval picks a task's commits by
+  this start (`layout.md`, "Flow", "Auto-approval", condition 4), so a commit named otherwise escapes it. Do not check
+  with `git log --grep`: it also matches lines of the body. Another start, when every path of the task is in scope:
+  fix loop — `git reset --soft <base>` and commit the task again as one commit as the header says, keeping a task-mode
+  report paragraph; the request names the exact start and `<base>`; then check it again from the scope bullet. A task
+  with an out-of-scope path is never rewritten (below).
 - Run the direct task's check command. A failure: use the fix loop.
 - Out-of-scope edits or unusable direct work: one entry in `problems.md`,
   `out of scope: <paths> (<commit hashes>)` for a scope failure, then ask the user. An out-of-scope path is
