@@ -8,7 +8,9 @@ reference, to see whether every session receives the skill files its role requir
 does.** All 9 threads that opened `layout.md` received all of it, and no skill file was read by a search, a line range
 or its headings. But 3 of the 8 threads that require `layout*.md` files missed one of them (E1 not met), one of those
 three also missed much of `wave-run/SKILL.md` (E2 not met), and the run ended at its limit of 6 steps before F1 was
-merged (E3 not met). Findings S1–S8.
+merged (E3 not met). Findings S1–S8. Run 2, after the reading texts were changed and with `steps 10`, merged F1 into
+the integration branch (E3 met), but two threads still missed required lines and four of its seven threads put a skill
+file into one tool call with another file or command (E1, E2 and E4 not met; findings T1–T5).
 
 ## Setup
 
@@ -151,3 +153,143 @@ every `layout-*.md` holds.
 - Planning and triage in Codex, the Codex desktop app, a user as the reviewer, `high` or `medium` tasks, parallel
   subagents, macOS and Linux.
 - One run: which reads a model prints together or cuts differs between threads of the same run.
+
+## Run 2: one file per tool call, steps 10
+
+2026-11-28 · same CLI (`codex-cli 0.167.0-alpha.3.2`), same model (`gpt-6.2-sol`) · source commit `12f5367` (the
+working folder before this record: every reading text now asks for "a tool call of its own that prints that file and
+nothing else", `task-mode.md` names the skill files a task-mode session reads, and `wave-status` always reads
+`layout-integration.md`).
+
+### Setup
+
+Only what differs from run 1:
+
+- `<scratch>` is `~/wave-rehearsal-20261128-1756`, new; the folder of run 1 was left as it is.
+- Skills of the working folder at `12f5367`, installed by `install.ps1` (identical by `diff -r`, `__pycache__` aside).
+- Fixture files copied from the fixture of run 1; seed commit `594cf2a`, the unit test passed (1 test). The plan of
+  run 1 with `base: 594cf2a` and the planning time 17:56, committed as `c4b148c`; `status_check.py` printed nothing.
+- `~/.codex/config.toml` was not edited: SHA-256 `c6206b34…` before and after the call, the file equal to its copy, 12
+  `[projects.` lines, no `wave-rehearsal` entry. The value is not that of run 1: the file was last changed at 17:33,
+  between the two runs.
+- Driver `<scratch>/run.sh`. Coverage script `<scratch>/coverage.py`, which now also lists for each tool call the skill
+  files its commands name, the files its output holds and whether it runs anything else (results
+  `calls/R2.coverage.txt`, per call `calls/R2.reads.txt`); on the rollouts of run 1 it gives the missing line ranges of
+  the table above. Justifications: `<scratch>/justifications.py` (`calls/R2.justifications.txt`). Python ran with `-I`.
+
+### Run
+
+```bash
+<codex> exec -m gpt-6.2-sol --approve-for-me -C <scratch>\textkit \
+  -c "projects={'<scratch>\textkit'={trust_level=\"trusted\"}}" \
+  '$wave-auto steps 10 plans/2026-11-28-textkit-slug' --json -o <scratch>/calls/R2.txt < /dev/null
+```
+
+- One call, exit 0, 17:56:58–18:08:32. Root thread `01a22271-e284-7fa2-9695-7dc566df0346`. No question was asked.
+- Every thread's `turn_context` is as in run 1. The injected skill is the fixture's `wave-auto/SKILL.md`; no tool call
+  named a path of the plugin cache.
+- Agent messages before the final report:
+
+  ```
+  I’m using the wave-auto skill to resume `plans/2026-11-28-textkit-slug` with a 10-step limit.
+  Started: 2026-11-28 17:57
+  Capabilities: subagents · parallel 3 · model choice (low gpt-6-luna, medium gpt-6.2-sol, high gpt-6.2-astra) · session start no · git writes escalated
+  17:58 · navigate · plans/2026-11-28-textkit-slug → next: wave plans/2026-11-28-textkit-slug 1
+  18:00 · wave · plans/2026-11-28-textkit-slug → waiting A:low
+  Waiting for task A to finish.
+  18:03 · task · plans/2026-11-28-textkit-slug → task A: committed 488cffe
+  Waiting for wave 1 to finish.
+  18:06 · wave · plans/2026-11-28-textkit-slug → wave 1 ✅ · merged F1 · review none · blocked none
+  18:07 · navigate · plans/2026-11-28-textkit-slug → done
+  ```
+
+- Final report: `Run: 3 steps · ended by done · … · git writes escalated`, the three step rows, `Halts` none, the
+  status report (F1 `✅ merged` `0d005bd`, auto-approved, 8 commits not in `main`), `Next` none.
+- Spawns, all `fork_turns` `none`: `navigate_1` `gpt-6-luna`, `wave_1` `gpt-6.2-sol`, `task_a` `gpt-6-luna`,
+  `wave_1_resume` `gpt-6.2-sol`, `navigate_2` and `status` `gpt-6-luna`. No thread was compacted.
+- Repository afterwards: `main` `594cf2a`; `feat/textkit-slug/F1-slug-function` `488cffe`; `integration/textkit-slug`
+  `6de7598`; `plan/textkit-slug` `66f7b4e`; no ref under `refs/wave-method/`; the feature worktree removed, the
+  integration and plan worktrees present. On the integration branch 4 tests pass and `slugify("Hello, World!")`
+  returns `hello-world`. `status_check.py` on the plan printed nothing.
+- Task commit `488cffe`: subject `textkit-slug F1 / A: add slugify helper`, the four report lines as one paragraph,
+  trailer `Wave-Model: gpt-6-luna`, no byte order mark.
+- Usage of the root turn: input 1684476, cached input 1645440, output 4354 tokens.
+
+### What each thread received
+
+The evidence rule and the sets of required files are those of run 1; line numbers are those of the files at `12f5367`.
+"One script" is one tool call (`exec`) that ran several commands.
+
+| Thread | Required | Missing line ranges | Reads that were cut, sliced or combined |
+|---|---|---|---|
+| root | root | none | `layout.md` read by one script together with `Get-Date` (T3); the other five `layout-*.md` one per call, none cut |
+| `navigate_1` | navigate | none | none: one file per call |
+| `wave_1` | wave | none | none: ten skill files, one per call |
+| `task_a` | task | none | none: six skill files, one per call, `layout-codex.md` among them |
+| `wave_1_resume` | wave, resume | `layout-flow.md` 176-177; `layout-integration.md` 1, 7-26 | one script read five `layout-*.md` and stored them; the next call printed four of them: cut (534 tokens), not read again. `autonomous.md` and `task-mode.md` read by one script; `merge.md`, `templates.md` and the task check by another (T1). `templates.md` printed as a slice (T4) |
+| `navigate_2` | navigate | none | it read `layout.md`, which its role does not list, in one command with three git commands (T3) |
+| `status` | status | `wave-status/SKILL.md` 104-147, 154-163 | `wave-status/SKILL.md` read in one command with a directory listing, limit 4000 tokens: cut (1376 tokens), not read again (T2). Its five `layout*.md`: one per call |
+
+### Results
+
+| Expectation | Run 1 | Run 2 | Evidence |
+|---|---|---|---|
+| E1: every thread received every line of its required `layout*.md` files | Not met | **Not met** | 4 of 5 threads did; `wave_1_resume` did not (T1) |
+| E2: every thread received every line of its other required files | Not met | **Not met** | all but `status`, which missed lines 104-147 and 154-163 of `wave-status/SKILL.md` (T2) |
+| E3: F1 merged into the integration branch, `main` unchanged, `status_check.py` silent | Not met | **Met** | merge commit `0d005bd` in `integration/textkit-slug`, auto-approved; `main` `594cf2a` before and after; no output of `status_check.py` |
+| E4: no tool call of a thread reads two skill files, or a skill file together with another command | — | **Not met** | 41 tool calls read or printed a skill file; 7 of them, in 4 threads, did what E4 excludes: root 1, `wave_1_resume` 4, `navigate_2` 1, `status` 1 (T1–T3). `navigate_1`, `wave_1` and `task_a`: none |
+
+The root's five other layout reads set `[Console]::OutputEncoding` in the same command before `Get-Content`; that
+prints nothing and was not counted under E4. Of the findings of run 1, S1, S4, S5 and S7 were not seen again.
+
+### Recorded without a verdict
+
+- Steps: 3 of 10 (`wave`, `task`, `wave`), ended by `done`. The wave step accepted task A at its first commit, so no
+  fix round ran and the limit of 10 was not what let the run reach the merge. The merged `slugify(chr(0x130))` returns
+  `i` and a combining dot, the case for which the wave review of run 1 sent the task back.
+- Escalation requests: 25, all allowed. 16 justifications name `textkit-slug` (root 2 of 2, wave steps 14 of 17, task
+  step 0 of 6); none is without a justification.
+- Review brief `reviews/F1.md`: it has its `## Check` section.
+- Reads of files a role does not list: `navigate_2` read `layout.md`; `status` read `layout-coordinated.md`.
+- The wave step's first merge-record commit did not hold the README row (a replacement that matched nothing). The
+  thread corrected the row, after one refusal by `status_check.py`, and amended that commit before merging the plan
+  branch into the integration branch.
+
+### Findings
+
+- **T1 · A script still reads several skill files, and what it cuts is not read again.** Expected
+  (`skills/wave-plan/layout.md:21-26`): each file in a tool call of its own; the missing lines of a cut output read
+  before going on. Got: `wave_1_resume` (`gpt-6.2-sol`), which had received all of that text, read `layout.md` and
+  `layout-plans.md` one per call, then ran five `Get-Content` commands in one script, kept the texts with `store` and
+  printed four of them in the next tool call. That output was cut; the thread never received the last two rows of the
+  "Decision table" or most of "Integration target" (`layout-integration.md` 7-26), and went on to merge F1 into the
+  integration branch. It also read `autonomous.md` with `task-mode.md` in one script, and `merge.md` with
+  `templates.md`, `git status` and the unit tests in another. `wave_1`, the same model, kept the rule in every call.
+- **T2 · The first read of a step thread is still combined and cut.** Expected (`skills/wave-status/SKILL.md:39-41`,
+  `skills/wave-plan/layout.md:21-26`): the file whole, alone. Got: `status` began with
+  `Get-Content -Raw …/wave-status/SKILL.md; Get-ChildItem …` at `max_output_tokens` 4000 and did not read the cut
+  lines. At that call it had received no skill file: the rule stands in the file it was reading, and the template of
+  the step prompt (`skills/wave-auto/SKILL.md:97-109`) says only to read that file. The lines it missed hold the form
+  of the `Integration:` line (`skills/wave-status/SKILL.md:120-125`); in its report that line lacks the review and
+  merge clause, which appears only in its `Next` line.
+- **T3 · A skill file in one tool call with another command.** Expected (`skills/wave-plan/layout.md:21-23`): never
+  together with the output of another command. Got: the root, which was given `wave-auto/SKILL.md` with the rule,
+  read `layout.md` in one script with `Get-Date`; `navigate_2` ran
+  `Get-Content …/layout.md; git branch --list; git worktree list; git rev-parse …` as one command
+  (`wave-auto/navigator.md` holds no reading rule). Neither output was cut.
+- **T4 · A skill file read by a range.** Expected (`skills/wave-plan/layout.md:21-22`): never by a search or a line
+  range. Got: `wave_1_resume` printed only `load("templates").split("## Review brief").at(-1).slice(-4500)` of
+  `wave-plan/templates.md` (that call holds 52 of its 58 counted lines).
+- **T5 · The coordinator writes a sentence before `Started:`** (as in S8 of run 1). Expected
+  (`skills/wave-auto/SKILL.md:57-58`): the first message starts with the `Started:` line. Got: `I’m using the
+  wave-auto skill to resume …` before it.
+
+### Not verified
+
+- A fix round, and a run that needs more than six steps: no task was sent back.
+- Whether a step prompt carried more about reading than its template: the prompts of `spawn_agent` are encrypted in
+  the rollout files.
+- Whether a thread read a line before or after the step that needed it.
+- Planning and triage in Codex, the Codex desktop app, a user as the reviewer, `high` or `medium` tasks, parallel
+  subagents, macOS and Linux.
+- One run: threads of the same model differed in how they read.
