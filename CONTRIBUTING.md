@@ -8,8 +8,10 @@ focused and explain the failure they fix.
 1. **Describe the run that went wrong**: which skill, which step, what the agent did, what it should have done.
    A link to a plan folder or an excerpt of its "Execution" section helps most.
 2. **Keep the single sources of truth.** Layout, statuses, reading rules, model tiers, names, commands and Markdown
-   rules live in `skills/wave-plan/layout.md`; the difficulty scale lives in `skills/wave-triage/difficulty.md`;
-   templates live in `skills/wave-plan/templates.md`. Other files refer to them instead of repeating them.
+   rules live in `skills/wave-plan/layout.md` and the `layout-*.md` files beside it. Each of these files stays at most
+   16000 bytes; `layout.md`, "Files of this reference", says which holds what. The difficulty scale lives in
+   `skills/wave-triage/difficulty.md`; templates live in `skills/wave-plan/templates.md`. Other files refer to them
+   instead of repeating them.
 3. **Do not write version numbers into files.** The version lives only in the release tag; the release workflow
    copies it into `version` of `.claude-plugin/plugin.json` on `main` — never edit that field by hand. Add one line about your
    change to the `- Unreleased` line at the top of `skills/wave-plan/CHANGELOG.md`.
@@ -21,6 +23,7 @@ focused and explain the failure they fix.
 
    ```bash
    python skills/wave-plan/scripts/test_status_check.py
+   python skills/wave-plan/scripts/test_layout.py
    for plan in examples/*/; do python skills/wave-plan/scripts/status_check.py "${plan%/}"; done
    git diff --check
    ```
