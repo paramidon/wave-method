@@ -8,7 +8,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `split-shared-reference` | A Codex session can read the whole shared reference | P1 | A (1), B (1), C (1), D (1) | acceptance tests of `solutions/P1-split-layout.md` hold, 7 by the rehearsal record; checker tests and `test_layout.py` OK; `git diff --check main` clean | 🔄 | wave 1 | `feat/split-layout-reference/F1-split-shared-reference` | |
+| F1 | `split-shared-reference` | A Codex session can read the whole shared reference | P1 | A (1), B (1), C (1), D (1) | acceptance tests of `solutions/P1-split-layout.md` hold, 7 by the rehearsal record; checker tests and `test_layout.py` OK; `git diff --check main` clean | ⚠️ blocked I1, I2, I3, I4, I5, I6, I7, I8, I9, I10, I11 | I1, I2, I3, I4, I5, I6, I7, I8, I9, I10, I11 | `feat/split-layout-reference/F1-split-shared-reference` | |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -16,16 +16,16 @@ Merged: short hash of the merge commit into the main branch.
 
 | Wave | File | Tasks | Status |
 |---|---|---|---|
-| 1 | `waves/w01.md` | A, B (after A), C, D (after A, B, C) | 🔄 since 2026-11-28 17:04 |
+| 1 | `waves/w01.md` | A, B (after A), C, D (after A, B, C) | ⚠️ I1, I2, I3, I4, I5, I6, I7, I8, I9, I10, I11 |
 
 ## Tasks
 
 | ID | Slug | Feature | Wave | Complexity | Status |
 |---|---|---|---|---|---|
-| A | `split-reference-files` | F1 | 1 | medium | 🔄 |
-| B | `reference-layout-test` | F1 | 1 | medium | 🔄 |
-| C | `skills-read-whole` | F1 | 1 | low | 🔄 |
-| D | `split-layout-rehearsal` | F1 | 1 | medium | 🔄 |
+| A | `split-reference-files` | F1 | 1 | medium | ✅ |
+| B | `reference-layout-test` | F1 | 1 | medium | ⚠️ I1, I2 |
+| C | `skills-read-whole` | F1 | 1 | low | ✅ |
+| D | `split-layout-rehearsal` | F1 | 1 | medium | ⚠️ I3, I4, I5, I6, I7, I8, I9, I10, I11 |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/split-layout-reference` and
