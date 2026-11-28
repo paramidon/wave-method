@@ -21,7 +21,9 @@ and no other file carries a version. Changes since the last tag go into a line
   The shared reference `wave-plan/layout.md` is split into files of at most 16000 bytes (`layout.md` says which file
   holds which section and who reads it), and every skill reads them whole, each in a tool call of its own that prints
   nothing else; a task-mode session is told which of them to read, and `wave-status` always reads the integration
-  file: no Codex session of a rehearsal ever received all of the 69 KB file.
+  file: no Codex session of a rehearsal ever received all of the 69 KB file. Autonomous flow also gathers every
+  integration branch into `integration/all-features`, which the user tests and merges into `main`; a new integration
+  branch starts from it, so a new list sees work not yet in `main`; `wave-status` shows what is not gathered.
 - v2.14.0 (2026-11-28) — the flow form `/wave-run <plan folder> flow autonomous` switches a plan of an index part to the
   index's shared `integration/<topic>` instead of `integration/<plan>` (`layout.md`, "Names"); `status_check.py`
   reports `flow-target` for an index part whose `target:` names another branch.
