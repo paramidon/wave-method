@@ -18,7 +18,7 @@ Merged: short hash of the merge commit into the main branch.
 | Wave | File | Tasks | Status |
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, B | ✅ |
-| 2 | `waves/w02.md` | C, D, E, F, G | ⬜ |
+| 2 | `waves/w02.md` | C, D, E, F, G | 🔄 since 2026-11-28 20:59 |
 
 ## Tasks
 
@@ -26,11 +26,11 @@ Merged: short hash of the merge commit into the main branch.
 |---|---|---|---|---|---|
 | A | `all-features-layout` | F1 | 1 | medium | ✅ |
 | B | `reserved-target-check` | F1 | 1 | low | ✅ |
-| C | `wave-run-syncs` | F1 | 2 | medium | ⬜ |
-| D | `plan-triage-sync` | F1 | 2 | medium | ⬜ |
-| E | `status-shows-all-features` | F1 | 2 | medium | ⬜ |
-| F | `all-features-docs` | F1 | 2 | medium | ⬜ |
-| G | `all-features-rehearsal` | F1 | 2 | medium | ⬜ |
+| C | `wave-run-syncs` | F1 | 2 | medium | 🔄 |
+| D | `plan-triage-sync` | F1 | 2 | medium | 🔄 |
+| E | `status-shows-all-features` | F1 | 2 | medium | 🔄 |
+| F | `all-features-docs` | F1 | 2 | medium | 🔄 |
+| G | `all-features-rehearsal` | F1 | 2 | medium | 🔄 |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/codex-perms-one-target-p2`
