@@ -504,3 +504,315 @@ f99dc62021ef1c8efcdd5519b887eea5ab903525 commit refs/heads/integration/all-featu
 c57af3a21bf0a4b91fe9dfc043ad6b744ad21d8d commit refs/heads/main
 claim ref: rev-parse exit 1
 ```
+
+## Setup for scenarios 7–9
+
+2026-11-29 · `git version 2.52.0.windows.1` · skill texts at `3ecef72`
+
+A second rehearsal, in a new scratch folder, also written as `<scratch>`, with Git Bash (bash 5.2.37). It follows
+"Integration target" (`skills/wave-run/autonomous.md`: the merge-record paragraph and step 2) and "All-features sync"
+by hand, one command after another; `echo` lines that printed exit codes, tokens and claim oids are left out. Around
+step 2 for `integration/beta` it also runs what the file puts there: the step 1 checks that apply to a missing branch,
+the target claim, and its release at a stop. As above, `ls -d`, `git worktree list --porcelain` and
+`git rev-parse --abbrev-ref HEAD` stand for the sync's step 2 checks. The scratch folder was removed at the end.
+
+The setup gathers alpha into the all-features branch (`All features: integration/all-features 93ce1ba — brought in
+integration/alpha`) and only then changes the same line on `main`.
+
+```bash
+cd "<scratch>"
+git init -b main repo
+cd repo
+git config user.name "Wave rehearsal"
+git config user.email "wave-rehearsal@example.invalid"
+git config core.autocrlf false
+printf 'greeting: hello\ncolour: blue\n' > a.txt
+git add a.txt
+git commit -m init
+git worktree add -b integration/alpha ../repo.worktrees/integration-alpha main
+printf 'greeting: hello from alpha\ncolour: blue\n' > ../repo.worktrees/integration-alpha/a.txt
+git -C ../repo.worktrees/integration-alpha add a.txt
+git -C ../repo.worktrees/integration-alpha commit -m "alpha: greet from alpha"
+# the first sync, step 1
+token=$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n'); now=$(date '+%Y-%m-%d %H:%M')
+oid=$(printf '%s\n' "alpha sync $now run $token" | git hash-object -w --stdin)
+git update-ref refs/wave-method/claims/integration/all-features "$oid" 0000000000000000000000000000000000000000
+git cat-file -p refs/wave-method/claims/integration/all-features
+# step 2
+git worktree list --porcelain | grep -B2 'branch refs/heads/integration/all-features'
+ls -d ../repo.worktrees/integration-all-features
+# step 3
+git rev-parse -q --verify refs/heads/integration/all-features
+git worktree add -b integration/all-features ../repo.worktrees/integration-all-features main
+# step 4
+git for-each-ref --format="%(refname:short)" --sort=refname refs/heads/integration/
+git merge-base --is-ancestor main integration/all-features
+git merge-base --is-ancestor integration/alpha integration/all-features
+git -C ../repo.worktrees/integration-all-features merge --no-ff integration/alpha -m "All features: bring in integration/alpha"
+# steps 5 and 6
+git update-ref -d refs/wave-method/claims/integration/all-features "d96f7be9c3f5180cb1b7f0a2248d94d3d7a88bf1"
+git rev-parse --short integration/all-features
+# then the other change of the same line, on main
+printf 'greeting: hello from main\ncolour: blue\n' > a.txt
+git add a.txt
+git commit -m "main: greet from main"
+git for-each-ref refs/heads refs/wave-method
+git worktree list
+```
+
+## Scenario 7. Conflict at creation
+
+- **Run** — "Integration target", step 2, for `integration/beta`, which is missing, while `main` conflicts with the work gathered in `integration/all-features`.
+- **Expected** — The sync line names `conflicts: main: <file>`; the stop line names `<file>` and the all-features worktree; `git for-each-ref refs/heads refs/wave-method` shows no `integration/beta` and no claim; `git worktree list` shows no `integration-beta`; the heads of `main`, `integration/alpha` and `integration/all-features` are the ones after the sync.
+- **Seen** — Sync line: `All features: integration/all-features 93ce1ba — brought in nothing new · conflicts: main: a.txt`. Item 1 created beta from `integration/all-features`, item 2 hit the same conflict with `a.txt` unmerged, and the commands item 2 lists for that case all exited 0. Stop line: `Stop target-conflict: main conflicts with integration/all-features in a.txt — next: in <scratch>/repo.worktrees/integration-all-features run git merge --no-ff main, resolve and commit, then run the same command again`. No beta branch, beta worktree or claim is left; the three heads are the same after the sync and after the stop.
+- **Result** — pass.
+
+```bash
+git for-each-ref refs/heads refs/wave-method
+git worktree list
+# step 1: the checks and the target claim
+git worktree list --porcelain | grep -B2 'branch refs/heads/integration/beta'
+ls -d ../repo.worktrees/integration-beta
+token=$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n'); now=$(date '+%Y-%m-%d %H:%M')
+oid=$(printf '%s\n' "beta wave 1 $now run $token" | git hash-object -w --stdin)
+git update-ref refs/wave-method/claims/integration/beta "$oid" 0000000000000000000000000000000000000000
+git cat-file -p refs/wave-method/claims/integration/beta
+# step 2, item 1: the branch is missing, so the sync runs first
+git rev-parse -q --verify refs/heads/integration/beta
+# sync step 1, with the run's token
+now=$(date '+%Y-%m-%d %H:%M')
+oid=$(printf '%s\n' "beta sync $now run 7535f1e8" | git hash-object -w --stdin)
+git update-ref refs/wave-method/claims/integration/all-features "$oid" 0000000000000000000000000000000000000000
+git cat-file -p refs/wave-method/claims/integration/all-features
+# sync step 2
+git worktree list --porcelain | grep -B2 'branch refs/heads/integration/all-features'
+git -C ../repo.worktrees/integration-all-features rev-parse --abbrev-ref HEAD
+git -C ../repo.worktrees/integration-all-features status --porcelain --untracked-files=no
+git -C ../repo.worktrees/integration-all-features rev-parse -q --verify MERGE_HEAD
+# sync step 4
+git for-each-ref --format="%(refname:short)" --sort=refname refs/heads/integration/
+git merge-base --is-ancestor main integration/all-features
+git -C ../repo.worktrees/integration-all-features merge --no-ff main -m "All features: bring in main"
+git -C ../repo.worktrees/integration-all-features diff --name-only --diff-filter=U
+git -C ../repo.worktrees/integration-all-features merge --abort
+git merge-base --is-ancestor integration/alpha integration/all-features
+# sync steps 5 and 6
+git update-ref -d refs/wave-method/claims/integration/all-features "8361d0bc57bc79c0bc4d852f2d09fa8e9f511795"
+git rev-parse --short integration/all-features
+git rev-parse main integration/alpha integration/all-features
+# item 1: create the branch
+git rev-parse -q --verify refs/heads/integration/all-features
+git worktree add -b integration/beta ../repo.worktrees/integration-beta integration/all-features
+# item 2
+git merge-base --is-ancestor main integration/beta
+git -C ../repo.worktrees/integration-beta merge --no-ff main -m "Integration beta: bring in main"
+git -C ../repo.worktrees/integration-beta diff --name-only --diff-filter=U
+git -C ../repo.worktrees/integration-beta merge --abort
+git rev-parse integration/beta
+git worktree remove ../repo.worktrees/integration-beta
+git update-ref -d refs/heads/integration/beta 93ce1ba6ad1bb271e3ee63ee4e7e709c206315b5
+git worktree list --porcelain | grep -B2 'branch refs/heads/integration/all-features'
+# the stop releases the target claim
+git update-ref -d refs/wave-method/claims/integration/beta "72ae61ca96987664616bcbf438ab997f410709f3"
+# checks
+git for-each-ref refs/heads refs/wave-method
+git worktree list
+git rev-parse main integration/alpha integration/all-features
+ls -d ../repo.worktrees/integration-beta
+git rev-parse --abbrev-ref HEAD
+git status --porcelain --untracked-files=no
+git -C ../repo.worktrees/integration-all-features status --porcelain --untracked-files=no
+git -C ../repo.worktrees/integration-all-features rev-parse -q --verify MERGE_HEAD
+```
+
+```text
+before:
+93ce1ba6ad1bb271e3ee63ee4e7e709c206315b5 commit refs/heads/integration/all-features
+5fe6b50708907197d80b81b5db3939ca077e8564 commit refs/heads/integration/alpha
+4fdc2beb4830e56a6856dac93f278d5106b7df39 commit refs/heads/main
+<scratch>/repo                                     4fdc2be [main]
+<scratch>/repo.worktrees/integration-all-features  93ce1ba [integration/all-features]
+<scratch>/repo.worktrees/integration-alpha         5fe6b50 [integration/alpha]
+step 1: grep exit 1, ls exit 2
+target claim exit 0: beta wave 1 2026-11-29 00:39 run 7535f1e8
+item 1: rev-parse of integration/beta exit 1
+sync claim exit 0: beta sync 2026-11-29 00:39 run 7535f1e8
+sync step 2: on integration/all-features; status no output; MERGE_HEAD exit 1
+sync step 4 sources: integration/all-features, integration/alpha
+  main is-ancestor exit 1; merge exit 1:
+    CONFLICT (content): Merge conflict in a.txt
+  diff --name-only --diff-filter=U: a.txt
+  merge --abort exit 0
+  integration/alpha is-ancestor exit 0
+sync release exit 0; short head 93ce1ba
+heads after the sync (main, integration/alpha, integration/all-features):
+4fdc2beb4830e56a6856dac93f278d5106b7df39
+5fe6b50708907197d80b81b5db3939ca077e8564
+93ce1ba6ad1bb271e3ee63ee4e7e709c206315b5
+item 1: worktree add exit 0: HEAD is now at 93ce1ba All features: bring in integration/alpha
+item 2: main is-ancestor exit 1; merge exit 1:
+    CONFLICT (content): Merge conflict in a.txt
+  diff --name-only --diff-filter=U: a.txt
+  merge --abort exit 0
+  rev-parse integration/beta: 93ce1ba6ad1bb271e3ee63ee4e7e709c206315b5
+  worktree remove exit 0; update-ref -d exit 0
+  all-features worktree: <scratch>/repo.worktrees/integration-all-features
+target claim release exit 0
+after:
+93ce1ba6ad1bb271e3ee63ee4e7e709c206315b5 commit refs/heads/integration/all-features
+5fe6b50708907197d80b81b5db3939ca077e8564 commit refs/heads/integration/alpha
+4fdc2beb4830e56a6856dac93f278d5106b7df39 commit refs/heads/main
+<scratch>/repo                                     4fdc2be [main]
+<scratch>/repo.worktrees/integration-all-features  93ce1ba [integration/all-features]
+<scratch>/repo.worktrees/integration-alpha         5fe6b50 [integration/alpha]
+heads after the stop (main, integration/alpha, integration/all-features):
+4fdc2beb4830e56a6856dac93f278d5106b7df39
+5fe6b50708907197d80b81b5db3939ca077e8564
+93ce1ba6ad1bb271e3ee63ee4e7e709c206315b5
+ls of the beta worktree folder: exit 2
+main checkout on main, status no output; all-features worktree status no output, MERGE_HEAD exit 1
+```
+
+## Scenario 8. Resolved, run again
+
+- **Run** — after scenario 7, do what the stop line says in the all-features worktree (`git merge --no-ff main`, resolve, commit), then step 2 for `integration/beta` again.
+- **Expected** — `integration/beta` exists; `git merge-base --is-ancestor main integration/beta` and the same for `integration/alpha` exit 0; `git log --format=%s integration/beta` has no `Integration beta: bring in main`.
+- **Seen** — The sync brought in nothing: `All features: integration/all-features 4e42702 — brought in nothing new`. Beta was created from that head, item 2's ancestor test succeeded, so no merge ran. Both ancestor checks exited 0, and the log has no `Integration beta: bring in main`.
+- **Result** — pass.
+
+```bash
+cd ../repo.worktrees/integration-all-features
+git merge --no-ff main
+git diff --name-only --diff-filter=U
+printf 'greeting: hello from alpha and main\ncolour: blue\n' > a.txt
+git add a.txt
+git commit --no-edit
+git log -1 --format=%s
+cd ../../repo
+git merge-base --is-ancestor main integration/all-features
+git for-each-ref refs/heads refs/wave-method
+git worktree list
+# step 1: the checks and the target claim
+git worktree list --porcelain | grep -B2 'branch refs/heads/integration/beta'
+ls -d ../repo.worktrees/integration-beta
+token=$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n'); now=$(date '+%Y-%m-%d %H:%M')
+oid=$(printf '%s\n' "beta wave 1 $now run $token" | git hash-object -w --stdin)
+git update-ref refs/wave-method/claims/integration/beta "$oid" 0000000000000000000000000000000000000000
+git cat-file -p refs/wave-method/claims/integration/beta
+# step 2, item 1: the branch is missing, so the sync runs first
+git rev-parse -q --verify refs/heads/integration/beta
+# sync step 1
+now=$(date '+%Y-%m-%d %H:%M')
+oid=$(printf '%s\n' "beta sync $now run $token" | git hash-object -w --stdin)
+git update-ref refs/wave-method/claims/integration/all-features "$oid" 0000000000000000000000000000000000000000
+git cat-file -p refs/wave-method/claims/integration/all-features
+# sync step 2
+git worktree list --porcelain | grep -B2 'branch refs/heads/integration/all-features'
+git -C ../repo.worktrees/integration-all-features rev-parse --abbrev-ref HEAD
+git -C ../repo.worktrees/integration-all-features status --porcelain --untracked-files=no
+git -C ../repo.worktrees/integration-all-features rev-parse -q --verify MERGE_HEAD
+# sync step 4
+git for-each-ref --format="%(refname:short)" --sort=refname refs/heads/integration/
+git merge-base --is-ancestor main integration/all-features
+git merge-base --is-ancestor integration/alpha integration/all-features
+# sync steps 5 and 6
+git update-ref -d refs/wave-method/claims/integration/all-features "1fdd392f4f678b3ba9c931dd7a3174accf2089b7"
+git rev-parse --short integration/all-features
+# item 1: create the branch
+git rev-parse -q --verify refs/heads/integration/all-features
+git worktree add -b integration/beta ../repo.worktrees/integration-beta integration/all-features
+# item 2
+git merge-base --is-ancestor main integration/beta
+# checks
+git merge-base --is-ancestor main integration/beta
+git merge-base --is-ancestor integration/alpha integration/beta
+git log --format=%s integration/beta
+cat ../repo.worktrees/integration-beta/a.txt
+# the rehearsed run ends here: release the target claim
+git update-ref -d refs/wave-method/claims/integration/beta "12023fd6464480f938a38d431b4d3c0b9af0d091"
+git for-each-ref refs/heads refs/wave-method
+git worktree list
+```
+
+```text
+by hand in the all-features worktree: merge exit 1, diff: a.txt; commit exit 0:
+  Merge branch 'main' into integration/all-features
+  main is-ancestor integration/all-features: exit 0
+step 1: grep exit 1, ls exit 2
+target claim exit 0: beta wave 1 2026-11-29 00:40 run 1d13b4af
+item 1: rev-parse of integration/beta exit 1
+sync claim exit 0: beta sync 2026-11-29 00:40 run 1d13b4af
+sync step 2: on integration/all-features; status no output; MERGE_HEAD exit 1
+sync step 4 sources: integration/all-features, integration/alpha
+  is-ancestor exit 0 for main and integration/alpha
+sync release exit 0; short head 4e42702
+item 1: worktree add exit 0: HEAD is now at 4e42702 Merge branch 'main' into integration/all-features
+item 2: main is-ancestor exit 0, no merge
+git merge-base --is-ancestor main integration/beta: exit 0
+git merge-base --is-ancestor integration/alpha integration/beta: exit 0
+git log --format=%s integration/beta:
+  Merge branch 'main' into integration/all-features
+  All features: bring in integration/alpha
+  main: greet from main
+  init
+  alpha: greet from alpha
+a.txt in beta's worktree:
+  greeting: hello from alpha and main
+  colour: blue
+target claim release exit 0
+after:
+4e42702817b27d2a5d036845eb8ea10ea971e4b2 commit refs/heads/integration/all-features
+5fe6b50708907197d80b81b5db3939ca077e8564 commit refs/heads/integration/alpha
+4e42702817b27d2a5d036845eb8ea10ea971e4b2 commit refs/heads/integration/beta
+4fdc2beb4830e56a6856dac93f278d5106b7df39 commit refs/heads/main
+<scratch>/repo                                     4fdc2be [main]
+<scratch>/repo.worktrees/integration-all-features  4e42702 [integration/all-features]
+<scratch>/repo.worktrees/integration-alpha         5fe6b50 [integration/alpha]
+<scratch>/repo.worktrees/integration-beta          4e42702 [integration/beta]
+```
+
+## Scenario 9. Merge record while the all-features branch is behind
+
+- **Run** — a new commit on `main` leaves `integration/all-features` behind; a feature branch of a plan `p` is then merged into `main` with `--no-ff`. With `integration/p` missing, the merge-record check of "Integration target".
+- **Expected** — `git branch --merged integration/all-features "feat/p/*"` does not list the branch, `git branch --merged main "feat/p/*"` does, and `git log --merges --ancestry-path --format=%h <branch>..main` ends with the merge commit's hash.
+- **Seen** — `integration/p` is missing and `integration/all-features` exists, so both `main` and it are checked. The list for all-features is empty; the list for `main` has `feat/p/F1-x` (marked `+`, as it is checked out in a worktree), so the feature counts as merged; being merged into `main`, its hash is read against `main`: `b208f9c`, the merge commit. The check changed no ref.
+- **Result** — pass.
+
+```bash
+# setup
+printf 'later note on main\n' > b.txt
+git add b.txt
+git commit -m "main: add a note"
+git merge-base --is-ancestor main integration/all-features
+git worktree add -b feat/p/F1-x ../repo.worktrees/p-F1 main
+printf 'feature x\n' > ../repo.worktrees/p-F1/x.txt
+git -C ../repo.worktrees/p-F1 add x.txt
+git -C ../repo.worktrees/p-F1 commit -m "p F1: add x"
+git merge --no-ff feat/p/F1-x -m "Merge feat/p/F1-x"
+git rev-parse --short HEAD
+git for-each-ref refs/heads refs/wave-method
+# which branches the paragraph checks
+git rev-parse -q --verify refs/heads/integration/p
+git rev-parse -q --verify refs/heads/integration/all-features
+# the check
+git branch --merged integration/all-features "feat/p/*"
+git branch --merged main "feat/p/*"
+git log --merges --ancestry-path --format=%h feat/p/F1-x..main
+git for-each-ref refs/heads refs/wave-method
+```
+
+```text
+setup: main is-ancestor integration/all-features exit 1 (behind); merge commit b208f9c
+refs before and after the check (identical):
+d8997120e99872821c7876aba85d2b17951c3b29 commit refs/heads/feat/p/F1-x
+4e42702817b27d2a5d036845eb8ea10ea971e4b2 commit refs/heads/integration/all-features
+5fe6b50708907197d80b81b5db3939ca077e8564 commit refs/heads/integration/alpha
+4e42702817b27d2a5d036845eb8ea10ea971e4b2 commit refs/heads/integration/beta
+b208f9c2512151d88c80c82f78c56575d121ae55 commit refs/heads/main
+rev-parse of integration/p: exit 1; of integration/all-features: exit 0
+git branch --merged integration/all-features "feat/p/*": no output, exit 0
+git branch --merged main "feat/p/*":
+  + feat/p/F1-x
+git log --merges --ancestry-path --format=%h feat/p/F1-x..main:
+  b208f9c
+```
