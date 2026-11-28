@@ -479,13 +479,14 @@ agents load them as usual, and the planner takes them into account when it write
 - **Checks are only as good as your tests.** Acceptance criteria in plans are concrete, but the gate is the check
   command you provide.
 - **Autonomous flow** was rehearsed with Claude Code on Windows ([rehearsals](docs/rehearsals/)).
-- **wave-auto** was rehearsed in the Claude Code CLI and desktop app ([rehearsals](docs/rehearsals/)), and in the
-  Codex CLI with the permission profile up to the start of a wave: triage, the questions, the plan and the launch of a wave's tasks passed,
-  while the end of a wave in Codex (task commits, the merge into `integration/<topic>`, auto-approval) is not
-  verified yet. With Codex's default permissions (escalated git writes) the Codex CLI ran a one-task wave up to the
-  merge into the integration branch, and with approval policy `never` it stopped with the permission block
-  ([record](docs/rehearsals/codex-escalated-writes.md)). The Codex desktop app is not rehearsed. Its rails (`until`, `steps`) are rules of the skill, not
-  enforced limits.
+- **wave-auto** was rehearsed in the Claude Code CLI and desktop app and in the Codex CLI
+  ([rehearsals](docs/rehearsals/)). In Codex with the permission profile, triage, the questions, the plan and the
+  launch of a wave's tasks passed, but that run did not reach the end of a wave. With Codex's default permissions
+  (escalated git writes) a one-task wave of a hand-written plan ran to its end (the task commit, auto-approval, the
+  merge into the integration branch), and with approval policy `never` the run stopped with the permission block
+  ([record](docs/rehearsals/codex-escalated-writes.md)). So the end of a wave with the permission profile is not
+  verified yet. The Codex desktop app is not rehearsed. The rails of `wave-auto` (`until`, `steps`) are rules of the
+  skill, not enforced limits.
 - **An unattended run consumes usage.** Bound it with `until` or `steps` of `/wave-auto`. On a subscription, the
   run counts toward usage limits.
 
