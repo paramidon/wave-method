@@ -20,7 +20,7 @@ Merged: short hash of the merge commit into the main branch.
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, B | ✅ |
 | 2 | `waves/w02.md` | C, D, E, F, G | ⚠️ I2, I3, I4, I5, I6, I7 → wave 3 |
-| 3 | `waves/w03.md` | H, I, J, K (after H) | ⬜ |
+| 3 | `waves/w03.md` | H, I, J, K (after H) | 🔄 since 2026-11-29 00:34 |
 
 ## Tasks
 
@@ -33,10 +33,10 @@ Merged: short hash of the merge commit into the main branch.
 | E | `status-shows-all-features` | F1 | 2 | medium | ⚠️ I5 → I |
 | F | `all-features-docs` | F1 | 2 | medium | ⚠️ I6, I7 → J |
 | G | `all-features-rehearsal` | F1 | 2 | medium | ✅ |
-| H | `stop-on-gathered-conflict` | F1 | 3 | medium | ⬜ |
-| I | `status-claim-command` | F1 | 3 | low | ⬜ |
-| J | `auto-approval-readme` | F1 | 3 | low | ⬜ |
-| K | `gathered-conflict-rehearsal` | F1 | 3 | medium | ⬜ |
+| H | `stop-on-gathered-conflict` | F1 | 3 | medium | 🔄 |
+| I | `status-claim-command` | F1 | 3 | low | 🔄 |
+| J | `auto-approval-readme` | F1 | 3 | low | 🔄 |
+| K | `gathered-conflict-rehearsal` | F1 | 3 | medium | 🔄 |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/codex-perms-one-target-p2`
