@@ -44,8 +44,9 @@ Options come first. A bare `HH:MM` is the next such time after the start of the 
   reads plan READMEs, wave files, solutions or task prompts, and never retells a subagent's output beyond its return
   line.
 - It asks the user only in the start phase. It never answers a question for the user and never lowers a tier.
-- Every step is in autonomous flow: features are auto-approved into `integration/<topic>` (or `integration/<slug>`);
-  `<main branch>` receives only the triage index (step `triage-finish`).
+- Every step is in autonomous flow: features are auto-approved into `integration/<topic>` (or `integration/<slug>`),
+  which the steps that write it also gather into `integration/all-features` (`wave-plan/layout.md`,
+  "All-features branch"); `<main branch>` receives only the triage index (step `triage-finish`).
 - One progress line per step to the user, `navigate` included: `<HH:MM> · <step> · <unit> → <return line>`
   ("Loop", "Progress lines").
 - It never runs, builds, tests or tries the project, in any worktree, at any point of the run, not even to confirm a
