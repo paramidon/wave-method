@@ -219,7 +219,7 @@ example `/wave-plan plans/<date>-<topic>/index.md part 1`. Parts without depende
 | Flow | Who approves a ready feature | Merged into | Questions |
 |---|---|---|---|
 | `manual` (default) | you | `main` | at each review point and stop |
-| `autonomous` | `wave-run` when all five auto-approval conditions hold, or you for features under manual review | `integration/<name>` | none |
+| `autonomous` | `wave-run` when all five auto-approval conditions hold, or you for features under manual review | `integration/<name>`, gathered into `integration/all-features` | none |
 
 A plan without a `Flow:` line is in manual flow and behaves exactly as before.
 
@@ -244,6 +244,19 @@ All parts of an index share `integration/<name>`, where `<name>` is the index to
 flow form. A plan from a raw list uses its slug. The worktree is `../<repo>.worktrees/integration-<name>`. Autonomous
 flow never changes `main` or the main checkout. The claim ref `refs/wave-method/claims/integration/<name>` allows one
 writer at a time. A second run stops with `wave-running` and names the holder.
+
+### All features in one branch
+
+Every run of autonomous flow also gathers every `integration/*` branch of the repository into one branch,
+`integration/all-features`, in the worktree `../<repo>.worktrees/integration-all-features`. You test that one branch
+and merge it into `main` yourself. A new integration branch starts from it, so a new list sees what is already there
+but not yet in `main`. In a repository that already has integration branches, the first autonomous run gathers them
+too, with no step of yours.
+
+Gathering never stops a run. A conflict between two integration branches, or `integration/all-features` checked out
+in your main checkout, is reported as an `All features: …` line and shown by `/wave-status`. To resolve a conflict,
+run `git merge --no-ff <branch>` in the `integration-all-features` worktree, fix the files and commit. To keep a
+branch out, rename it out of `integration/`. Details: [All-features branch](skills/wave-plan/layout-all-features.md#all-features-branch).
 
 Auto-approval requires all five conditions.
 
@@ -316,13 +329,17 @@ A list start asks its questions first; answer with `claude -p --continue "<answe
 1. Read the final report of `/wave-auto`, or run `/wave-status`: features merged into the integration branch with
    their review blocks, features waiting for your review, blocked features with their problem entries, and halted
    units with their next commands.
-2. Review the night's changes with `git diff main...integration/<name>`.
-3. In the main checkout, merge the integration branch with `git merge --no-ff integration/<name>`.
-4. To approve a feature under manual review, run `/wave-run <plan folder> merge F3`. That merges the feature
-   into the integration branch. Merge that branch into `main` again.
+2. Review the night's changes with `git diff main...integration/all-features`.
+3. Test them in `../<repo>.worktrees/integration-all-features` (or check out `integration/all-features` in the main
+   checkout while no run goes). Then, with `main` checked out in the main checkout, merge them with
+   `git merge --no-ff integration/all-features`.
+4. To approve a feature under manual review, run `/wave-run <plan folder> merge F3`. That next run merges the
+   feature into the integration branch and gathers it into `integration/all-features`. Merge that branch into `main`
+   again.
 5. Re-plan blocked features with `/wave-plan <plan folder>`.
 
-`/wave-status` shows the same state, including `Merged, not in main:` until you merge the integration branch.
+`/wave-status` shows the same state, including `Merged, not in main:` until you merge the integration branch, and
+the `integration/all-features` block with what is not gathered yet.
 You can also run `/wave-run <plan folder> <N>` yourself for each wave. Autonomous flow asks nothing either way.
 
 ## Is this another SDLC?
@@ -389,6 +406,7 @@ Key terms:
 | tracking branch | `plan/<slug>`: the only place where plan status is committed |
 | flow | `manual` (the default) requires you to approve every merge. `autonomous` runs unattended and merges into an integration branch. |
 | integration branch | `integration/<name>` receives autonomous merges. You review it as one diff and merge it into `main`. |
+| all-features branch | `integration/all-features` gathers every integration branch; you test it and merge it into `main`. |
 
 A plan folder looks like this:
 
@@ -451,8 +469,8 @@ The skills follow these rules on every run:
 - Every stop prints a stop code and the next command.
 - Autonomous flow approves a feature only under the five auto-approval conditions. Features under manual
   review always need your approval, and the tier gate always applies.
-- A claim ref allows one writer at a time on an integration branch, and another one `wave-auto` coordinator per
-  index or plan.
+- A claim ref allows one writer at a time on an integration branch, one more claim allows one sync at a time on
+  `integration/all-features`, and another one `wave-auto` coordinator per index or plan.
 
 ## Customising
 
