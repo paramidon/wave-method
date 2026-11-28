@@ -189,7 +189,10 @@ def check(folder):
             report(readme, flow_line, "flow-review-unknown",
                    "manual review names missing feature " + feature_id)
     topic = index_topic(readme_lines)
-    if flow_name == "autonomous" and topic and target and target != "integration/" + topic:
+    if flow_name == "autonomous" and target == "integration/all-features":
+        report(readme, flow_line, "flow-target",
+               "integration/all-features gathers every integration branch and is never a plan's target")
+    elif flow_name == "autonomous" and topic and target and target != "integration/" + topic:
         report(readme, flow_line, "flow-target",
                f"a plan of index part targets integration/{topic}, found {target}")
     replans(readme_lines, report_readme, feature_ids, flow_name, manual_review)

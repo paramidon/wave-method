@@ -81,12 +81,13 @@ starting commit.
 
 In the morning, the final report of `/wave-auto` (or `/wave-status`) shows review blocks for the merged F1, F2, and F4
 and a merge command for F3. After reviewing F3, run its merge command, inspect the integration diff, and merge the
-branch from `main`:
+branch from `main`. The night run also gathered `integration/wordstat-cli` into `integration/all-features`, and the
+merge of F3 gathers it again, so that is the branch to inspect and merge:
 
 ```
 /wave-run plans/2026-11-04-wordstat-cli merge F3
-git diff main...integration/wordstat-cli
-git merge --no-ff integration/wordstat-cli
+git diff main...integration/all-features
+git merge --no-ff integration/all-features
 ```
 
 To run without `wave-auto`, enter each command in a fresh session. The waves run without prompting for approval.

@@ -59,7 +59,8 @@ Every feature that is not `✅ merged` or ➖ has a `Waiting for` cell: `wave <N
 - **Status check** (run by `wave-run` in step 8 and before archiving, by `wave-plan` before committing): no ⚠️/❌
   item without an open entry or a re-run note, and no open entry whose items are all ✅ or ➖. It also checks the
   README `Flow:` line ("Flow"): `flow-line` for a malformed line, `flow-review-unknown` for a `manual review:`
-  ID that is not a feature, `flow-target` for a plan of an index part whose `target:` is not `integration/<topic>`.
+  ID that is not a feature, `flow-target` for a plan of an index part whose `target:` is not `integration/<topic>`,
+  and for any plan whose `target:` is `integration/all-features`.
   It also reports `merged-fields` for a feature that is ✅ merged without a `Merged` hash or with a `Waiting for`,
   and for a feature that is not ✅ merged but has a `Merged` hash.
   It checks the README `Re-plans:` record ("Re-plan escalation"): `replan-fixes` for a malformed part or an unknown

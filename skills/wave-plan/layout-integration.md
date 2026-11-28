@@ -8,9 +8,10 @@ In autonomous flow `<main>` is the integration branch and `<main checkout>` the 
 merge that manual flow makes into `<main branch>` goes there instead; autonomous flow never changes `<main branch>` or
 the main checkout.
 
-- `wave-run`, and `wave-plan` in autonomous flow of planning, create the integration branch from the head of
-  `<main branch>`, in the integration worktree, when it is missing, and merge `<main branch>` into it before a wave or
-  before planning when `<main branch>` has commits it lacks
+- `wave-run`, and `wave-plan` in autonomous flow of planning, create the integration branch, in the integration
+  worktree, when it is missing: from the head of `integration/all-features` after a sync ("All-features sync"), or from
+  the head of `<main branch>` when `integration/all-features` does not exist. They merge `<main branch>` into it before
+  a wave or before planning when `<main branch>` has commits it lacks
   (`wave-run/autonomous.md`, "Integration target"). Nothing else checks it out.
 - It receives only `merge --no-ff`: approved feature branches, the tracking branches of its plans and `<main branch>`.
   Nothing is committed on it directly.
@@ -21,8 +22,10 @@ the main checkout.
   They write the same worktree, so their waves never run at the same time: while a wave of one of them is 🔄,
   `wave-run` and `wave-plan` of another stop `wave-running`.
   The atomic guard is the target claim ("Target claim"); this read of 🔄 marks stays as a second guard.
-- The user reviews it as one diff, `git diff <main branch>...integration/<name>`, and merges it into `<main branch>`
-  themselves (`git merge --no-ff integration/<name>` in the main checkout). No skill does.
+- The user reviews and merges `integration/all-features`, which gathers every integration branch
+  ("All-features branch"), as one diff (`git diff <main branch>...integration/all-features`, then
+  `git merge --no-ff integration/all-features` in the main checkout); one integration branch alone can be reviewed and
+  merged the same way. No skill does either.
 - Autonomous flow refuses to start a wave when it cannot guarantee this: stop `target-unsafe` before anything is
   written, when `target:` is not `integration/<name>`; the integration branch is checked out anywhere but the
   integration worktree; or the integration worktree is not on that branch, has tracked changes, or has an unfinished
@@ -33,7 +36,8 @@ the main checkout.
 Every run that writes the integration worktree claims the target first and holds the claim until its last write: a
 wave and the merge form of `wave-run` in autonomous flow, and `wave-plan` in autonomous flow of planning (a new plan or
 a re-plan). The flow form of `wave-run`, a task-mode session (`… task <ID>`) and `wave-status` write nothing there and
-take no claim.
+take no claim. The claim of "All-features sync" works the same way, with its own ref
+`refs/wave-method/claims/integration/all-features`.
 
 - The claim is the ref `refs/wave-method/claims/integration/<name>`, which every worktree of the repository shares. It
   points to a blob whose one line names the holder, in ASCII only: `<plan> wave <N> <YYYY-MM-DD HH:MM> run <token>`,

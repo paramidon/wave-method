@@ -30,6 +30,7 @@ Stop <code>: <one line> — next: <command or action>
 ## Wave <N> · <plan> — <wave status from README "Waves">
 
 - Flow: <flow value>
+- <All features: line of each sync of this run, autonomous flow only>
 
 ### Waves
 
@@ -87,6 +88,7 @@ Started: <YYYY-MM-DD HH:MM> · Finished: <YYYY-MM-DD HH:MM> (<duration>)
 | Stop line | the wave stopped | `SKILL.md`, "Stops"; it is the first line of the report; for `git-read-only` in Codex the permission block of `layout.md`, "Vendors", "Permissions in Codex", follows it |
 | Title | always | the wave's status as README "Waves" now has it: ✅, ⚠️ with its entry IDs, ❌, or `🔄 waiting for task mode` |
 | Flow | always | the flow as the run read it, in the README syntax of `layout.md`, "Flow": `- Flow: manual` (also when absent), or `- Flow: autonomous · target: integration/<name> · manual review: <F-IDs>` (use the resolved target and omit the last part when the list is empty) |
+| All features | autonomous flow, a sync ran | each `All features:` line of this run's syncs (`layout.md`, "All-features sync"), verbatim, one list item each, in the order they ran |
 | Waves | always | one row per wave of the plan, from README "Waves"; `Tasks` lists the wave's task IDs |
 | Tasks of wave N | always | one row per task of this wave; `Done` is the task's `Done:` line in one line, or the reason it is ⚠️, ❌ or waiting |
 | Features | always | one row per feature of the plan, from README "Features"; `Tasks` is `<done>/<total>` followed by the IDs of the tasks still missing; `Branch` is `feat/<plan>/<feature>`, for a `👀 review` feature the branch to review |
@@ -108,14 +110,15 @@ Started: <YYYY-MM-DD HH:MM> · Finished: <YYYY-MM-DD HH:MM> (<duration>)
 | waiting for task mode | one per task, in launch-group order: `/wave-run <plan folder> <N> task <ID>`<br>`$wave-run <plan folder> <N> task <ID>` — fresh session, model: `<models of the task's tier>` (`<tier>`), needs `<tool>`; a weaker model stops `tier-mismatch` |
 | open problems | `/wave-plan <plan folder>`<br>`$wave-plan <plan folder>`, listing them; a feature held at the re-plan limit: decide, then `/wave-plan <plan folder> override F<k>: <direction>`<br>`$wave-plan <plan folder> override F<k>: <direction>` |
 | last wave done, plan from an index | the index parts plannable now: `/wave-plan <index> part <K>`<br>`$wave-plan <index> part <K>` |
-| autonomous flow, `integration/<name>` has commits `<main branch>` lacks | review `git diff <main branch>...integration/<name>`, then merge it yourself in the main checkout: `git merge --no-ff integration/<name>` |
+| autonomous flow, `integration/<name>` has commits `<main branch>` lacks | when `git merge-base --is-ancestor integration/<name> integration/all-features` succeeds: review `git diff <main branch>...integration/all-features`, then merge it yourself in the main checkout: `git merge --no-ff integration/all-features`; otherwise review `git diff <main branch>...integration/<name>`, then merge it yourself in the main checkout: `git merge --no-ff integration/<name>` (not in integration/all-features: see the All features line) |
 
 ## Stop before the wave started
 
-Nothing was changed except, for `plan-defect`, the problem entry. The report is the stop line (for `git-read-only` in
-Codex followed by the permission block), the `Flow:` line, one or two lines on
-what was found (the wave, feature or file it concerns), the "Waves" and "Features" tables of the wave report, and the
-times line.
+Nothing was changed except, for `plan-defect`, the problem entry and, in autonomous flow, what a sync of this run
+gathered into `integration/all-features`. The report is the stop line (for `git-read-only` in Codex followed by the
+permission block), the `Flow:` line, the `All features:` lines when a sync ran (autonomous flow), verbatim, one list
+item each, as the "All features" section of the wave report, one or two lines on what was found (the wave, feature or
+file it concerns), the "Waves" and "Features" tables of the wave report, and the times line.
 
 ## Merge report
 
@@ -125,6 +128,7 @@ Used at the end of the merge form (`wave-run/merge.md`).
 ## Merge · <plan>
 
 - Flow: <flow value>
+- <All features: line of each sync of this run, autonomous flow only>
 
 ### Features
 
@@ -156,6 +160,7 @@ Started: <YYYY-MM-DD HH:MM> · Finished: <YYYY-MM-DD HH:MM> (<duration>)
 review" section and the merge questions of the wave report (`wave-run/merge.md`, "Entry points"). In autonomous
 flow use its "Auto-merged" section for auto-approval and show the merge command for features still ready for review.
 The `Flow:` line is always printed.
+The `All features:` lines are printed in autonomous flow.
 Autonomous flow: each "Merged" line is the feature's merged block instead (`layout.md`, "Feature review").
 
 ## Flow report

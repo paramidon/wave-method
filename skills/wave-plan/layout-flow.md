@@ -85,7 +85,7 @@ feature is merged. Merge mechanics (`wave-run/merge.md`), the tier gate, never p
 | Flow | Who approves a `👀 review` feature | Merged into | Questions to the user |
 |---|---|---|---|
 | `manual` (default) | the user ("Feature review") | `<main branch>` | at the points of the decision table |
-| `autonomous` | `wave-run` when "Auto-approval" holds; the user for a feature under manual review | the integration branch ("Integration target") | none |
+| `autonomous` | `wave-run` when "Auto-approval" holds; the user for a feature under manual review | the integration branch ("Integration target"), gathered into `integration/all-features` ("All-features branch") | none |
 
 The flow is a header field of the plan README:
 

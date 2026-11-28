@@ -58,7 +58,7 @@ One plan folder with the files of `layout.md`, each created only when it has con
 executes waves from it.
 No project code is changed at this stage: only reading code and writing the plan folder.
 The plan slug (`<slug>`, 2–4 kebab-case words) must differ from every other plan slug in `plans/`, including
-`plans/archive/`: branch names are built from it.
+`plans/archive/`: branch names are built from it. It is never `all-features` (`layout.md`, "All-features branch").
 
 **Nothing is committed directly on the main branch.** The plan is written in a worktree on its tracking
 branch `plan/<slug>`, which lives as long as the plan; it reaches the main branch only by merges (step 9).
@@ -280,8 +280,9 @@ Apart from the gate line, write prompts without tying them to a specific vendor'
    Autonomous flow: the run still holds its target claim
    (`git rev-parse refs/wave-method/claims/integration/<name>` prints this run's oid; otherwise stop
    `wave-running`, the plan stays on its tracking branch); merge into `<main checkout>`, the integration worktree,
-   with the same readiness rule, never into the main checkout; then release the claim (`layout.md`, "Target
-   claim"), also when the integration worktree was not ready and the user got the merge command.
+   with the same readiness rule, never into the main checkout. After that merge, or after giving the merge command when
+   the integration worktree was not ready, run `layout.md`, "All-features sync", then release the claim (`layout.md`,
+   "Target claim").
 4. **Keep** the tracking branch and its worktree: `wave-run` records statuses there and deletes them when
    every feature is merged. Never push.
 
@@ -296,6 +297,9 @@ wait for a merge. End with the `Started: … · Finished: …` line (`layout.md`
 (`layout.md`, "Coordinated runs") end with its return line instead of this answer.
 
 In autonomous flow include every `Assumed (autonomous, not asked)` line, with no remaining questions. Say that the
-plan is on `integration/<name>` until the user merges that branch, and mark the other parts by the chain check.
+plan is on `integration/<name>` and, after a sync that brought it in, on `integration/all-features`, until the user
+merges that branch into `<main branch>`; print each `All features:` line of this run (in the answer of a stop too,
+right after the stop line), and mark the other parts by the chain check. A coordinated run still returns only its return
+line.
 
 Templates: `wave-plan/templates.md` — read it when writing the plan folder (step 9).
