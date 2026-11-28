@@ -114,10 +114,11 @@ Started: <YYYY-MM-DD HH:MM> · Finished: <YYYY-MM-DD HH:MM> (<duration>)
 
 ## Stop before the wave started
 
-Nothing was changed except, for `plan-defect`, the problem entry. The report is the stop line (for `git-read-only` in
-Codex followed by the permission block), the `Flow:` line, one or two lines on
-what was found (the wave, feature or file it concerns), the "Waves" and "Features" tables of the wave report, and the
-times line.
+Nothing was changed except, for `plan-defect`, the problem entry and, in autonomous flow, what a sync of this run
+gathered into `integration/all-features`. The report is the stop line (for `git-read-only` in Codex followed by the
+permission block), the `Flow:` line, the `All features:` lines when a sync ran (autonomous flow), verbatim, one list
+item each, as the "All features" section of the wave report, one or two lines on what was found (the wave, feature or
+file it concerns), the "Waves" and "Features" tables of the wave report, and the times line.
 
 ## Merge report
 

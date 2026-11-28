@@ -53,8 +53,11 @@ another plan of the same target (`layout.md`, "Integration target") has a 🔄
 wave on its tracking branch → stop `wave-running`, naming that plan and wave. From the claim on, every stop
 releases the claim before its report.
 
-For the merge-record check of `SKILL.md` step 1, read `<main>` as `integration/<name>`; if that branch is missing and
-will be created, as `integration/all-features` when that branch exists, else as `<main branch>`.
+For the merge-record check of `SKILL.md` step 1, read `<main>` as `integration/<name>`. If that branch is missing and
+will be created, check `<main branch>` and, when it exists, `integration/all-features` instead (it is not synced yet at
+this point and may lack what the user merged into `<main branch>`). A feature branch merged into either of them
+(`git branch --merged <that branch> "feat/<plan>/*"`) counts as merged; its merge hash (`layout.md`, "Feature review")
+is read against `<main branch>` when it is merged there, else against `integration/all-features`.
 
 Step 2, before the tracking worktree and the "wave started" commit:
 
@@ -64,7 +67,25 @@ Step 2, before the tracking worktree and the "wave started" commit:
    `git worktree add <integration worktree> integration/<name>`.
 2. `git merge-base --is-ancestor <main branch> integration/<name>` fails →
    `git -C <integration worktree> merge --no-ff <main branch> -m "Integration <name>: bring in <main branch>"`. A
-   conflict → `git -C <integration worktree> merge --abort`, stop `target-conflict`; the wave stays ⬜.
+   conflict → `git -C <integration worktree> merge --abort`, stop `target-conflict`; the wave stays ⬜. That is for a
+   branch that existed before the run or was created from `<main branch>`.
+
+   When item 1 of this run created the branch from `integration/all-features`, the conflict is between `<main branch>`
+   and gathered work, and the branch must not stay behind. Do this instead, in this order:
+
+   1. keep the files of `git -C <integration worktree> diff --name-only --diff-filter=U` (before the abort);
+   2. `git -C <integration worktree> merge --abort`;
+   3. `<oid>` = `git rev-parse integration/<name>`;
+   4. from outside that worktree: `git worktree remove <integration worktree>`, then
+      `git update-ref -d refs/heads/integration/<name> <oid>` (never `git branch -D`, never `git reset`: the branch has
+      no commit of its own);
+   5. stop `target-conflict` with this line, verbatim; the wave stays ⬜:
+      `Stop target-conflict: <main branch> conflicts with integration/all-features in <files> — next: in <all-features worktree> run git merge --no-ff <main branch>, resolve and commit, then run the same command again`
+
+   `<files>`: the paths kept before the abort, separated by commas. `<all-features worktree>`: the path that
+   `git worktree list --porcelain` gives for `refs/heads/integration/all-features`; when there is none, `next:` first
+   says `git worktree add ../<repo-folder>.worktrees/integration-all-features integration/all-features`.
+
 3. From here on `<main>` is `integration/<name>` and `<main checkout>` the integration worktree, in every step.
 
 Step 3, sync and release: right after the run's last write to the integration worktree (the end of "Auto-approval",

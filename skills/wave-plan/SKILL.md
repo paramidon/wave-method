@@ -298,7 +298,8 @@ wait for a merge. End with the `Started: … · Finished: …` line (`layout.md`
 
 In autonomous flow include every `Assumed (autonomous, not asked)` line, with no remaining questions. Say that the
 plan is on `integration/<name>` and, after a sync that brought it in, on `integration/all-features`, until the user
-merges that branch into `<main branch>`; print each `All features:` line of this run, and mark the other parts by the
-chain check. A coordinated run still returns only its return line.
+merges that branch into `<main branch>`; print each `All features:` line of this run (in the answer of a stop too,
+right after the stop line), and mark the other parts by the chain check. A coordinated run still returns only its return
+line.
 
 Templates: `wave-plan/templates.md` — read it when writing the plan folder (step 9).

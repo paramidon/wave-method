@@ -105,7 +105,8 @@ Every stop prints `Stop <code>: <one line> — next: <command or action>` as the
 A stop after the wave started is also the last line of the wave file's "Execution" and is committed with
 `Plan <plan>: wave <N> stopped`. A stop before the wave started writes nothing, except `plan-defect`: its entry is
 appended to `problems.md` on the tracking branch (tracking worktree as in step 2) and committed as
-`Plan <plan>: plan defect I<n>`; the wave stays ⬜.
+`Plan <plan>: plan defect I<n>`; the wave stays ⬜. In autonomous flow a sync of `autonomous.md`, "Integration
+target", step 2 may have gathered work into `integration/all-features` before such a stop; it stays.
 For `git-read-only` in Codex the permission block of `layout.md`, "Vendors", "Permissions in Codex", follows the stop
 line. A stop whose own record cannot be written is only reported.
 
@@ -123,7 +124,7 @@ line. A stop whose own record cannot be written is only reported.
 | `git-read-only` | a git write is refused and cannot be approved: the escalated command is refused too, or the session cannot ask (`layout.md`, "Vendors", "Git writes in Codex"); also when a task returns this stop | the `next:` of `layout.md`, "Vendors", "Permissions in Codex" |
 | `manual-flow` | a coordinated run of a plan in manual flow | `/wave-run <plan folder> flow autonomous`<br>`$wave-run <plan folder> flow autonomous` |
 | `target-unsafe` | autonomous flow cannot guarantee that merges stay on the integration branch (`layout.md`, "Integration target"); the line names the failed check | fix what the line names (free the integration branch, clean or remove its worktree), then run the same command again |
-| `target-conflict` | merging `<main branch>` into the integration branch conflicts (`wave-run/autonomous.md`) | merge `integration/<name>` into `<main branch>`, or `<main branch>` into it, yourself; then run the same command again |
+| `target-conflict` | merging `<main branch>` into the integration branch conflicts, a branch just created from `integration/all-features` included (`wave-run/autonomous.md`, "Integration target", step 2) | merge `integration/<name>` into `<main branch>`, or `<main branch>` into it, yourself; for a branch just created: in the worktree of `integration/all-features` run `git merge --no-ff <main branch>`, resolve and commit; then run the same command again |
 | `target-unmerged` | the flow form switches to manual while the integration branch has commits `<main branch>` lacks | review `git diff <main branch>...integration/<name>`, merge it yourself, then run the flow form again |
 | `red-before-wave` | a feature check is red after merging `<main>` in, before the wave | the user decides: fix or re-plan |
 | `red-after-merge` | a task stays red after 2 attempts | `/wave-plan <plan folder>`<br>`$wave-plan <plan folder>` (the task is ⚠️) |

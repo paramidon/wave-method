@@ -15,8 +15,11 @@ branches and the feature, task and tracking branches stay as they are ("Integrat
 - It is never a plan's target, and `all-features` is never an index topic or a plan slug ("Names"); the status check
   reports `flow-target` for `target: integration/all-features` ("Statuses").
 - A missing integration branch is created from it ("Integration target"), so a new index is triaged, planned and run
-  against the work merged there but not yet in `<main branch>`. An existing integration branch is not refreshed from
-  it: it receives only `<main branch>`, as before.
+  against the work merged there but not yet in `<main branch>`. One conflict stops the run that creates it:
+  `<main branch>` against work gathered here, which a new branch cannot hold both of; the run removes the branch it just
+  made and stops `target-conflict` (`wave-run/autonomous.md`, "Integration target", step 2), and the user resolves it
+  once in this branch's worktree. An existing integration branch is not refreshed from it: it receives only
+  `<main branch>`, as before.
 - Every branch `integration/<x>` is gathered, also one made before this rule. To keep a branch out, rename it outside
   `integration/` (`git branch -m integration/<x> old/<x>`).
 - Manual flow never creates or changes it; a merge into `<main branch>` reaches it with the next sync.
