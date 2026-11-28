@@ -11,6 +11,10 @@ always (`wave-plan/layout.md`, "Language"). Start and end time of the run: `wave
 Skill paths such as `wave-plan/layout.md` are relative to the wave skills folder, the parent of this skill's
 folder (`wave-plan/layout.md`, "Skill paths").
 
+**A task-mode session** (arguments `… task <ID>`): read `wave-run/task-mode.md` next, before any other file, whole and
+with a command that reads that file alone (read together with long files, its middle can be cut). Its "Commit rules"
+cover every commit of such a session, which gets no launch header (step 4).
+
 ## Layout
 
 Read `wave-plan/layout.md` first: plan folder layout, **what the coordinator reads**, model
@@ -219,7 +223,7 @@ For each feature that has a task in this wave:
 |---|---|
 | Launch groups | Group 1 is every task whose `After` is `—`. A task starts when every task in its `After` is in its feature branch and the check command is green. A group launches at once, up to the parallel limit; the rest start as earlier tasks return. Without parallel subagents, its tasks run one after another with the same worktrees and checks. |
 | Placement | A task runs **direct** (feature worktree, feature branch) unless another task of its feature is in the same group; then each such task gets a task worktree and branch (`layout.md`, "Names"). Direct tasks of different features may share a group. |
-| Task mode | A task that step 1 sent to task mode is prepared in its worktree but not launched (`task-mode.md`). |
+| Task mode | A task that step 1 sent to task mode is prepared in its worktree but not launched (`task-mode.md`). It gets no launch header: `task-mode.md`, "Commit rules", repeats the header's commit rules, so change both together. |
 
 Autonomous flow: before each launch group, skip tasks as `autonomous.md`, "Skipped tasks", says.
 
