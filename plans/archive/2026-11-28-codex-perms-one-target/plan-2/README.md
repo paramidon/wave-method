@@ -10,7 +10,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `all-features-branch` | One branch gathers all autonomous work | P2, P3, P4, P5, P6, P7 | A (1), B (1), C (2), D (2), E (2), F (2), G (2), H (3), I (3), J (3), K (3) | acceptance tests 1–6 of `solutions/P2-all-features-branch.md` hold by the rehearsal record `docs/rehearsals/all-features.md`; tests 7 and 8 green; every skill edit of the solution's "Algorithm" is in place; examples' status checks print nothing; `git diff --check main` clean; acceptance tests 7 and 8 of `solutions/P3-new-branch-conflict.md` and the check of P5 hold by the same record (scenarios 7–9); the checks of `solutions/lite.md` P4, P6, P7 hold | 👀 review | review | `feat/codex-perms-one-target-p2/F1-all-features-branch` | |
+| F1 | `all-features-branch` | One branch gathers all autonomous work | P2, P3, P4, P5, P6, P7 | A (1), B (1), C (2), D (2), E (2), F (2), G (2), H (3), I (3), J (3), K (3) | acceptance tests 1–6 of `solutions/P2-all-features-branch.md` hold by the rehearsal record `docs/rehearsals/all-features.md`; tests 7 and 8 green; every skill edit of the solution's "Algorithm" is in place; examples' status checks print nothing; `git diff --check main` clean; acceptance tests 7 and 8 of `solutions/P3-new-branch-conflict.md` and the check of P5 hold by the same record (scenarios 7–9); the checks of `solutions/lite.md` P4, P6, P7 hold | ✅ merged | | `feat/codex-perms-one-target-p2/F1-all-features-branch` | 3f94b74 |
 
 Merged: short hash of the merge commit into the main branch.
 
