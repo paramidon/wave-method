@@ -9,7 +9,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `split-shared-reference` | A Codex session can read the whole shared reference | P1, P2 | A (1), B (1), C (1), D (1), E (2), F (2) | acceptance tests of `solutions/P1-split-layout.md` hold (test 4 as `solutions/P2-read-one-per-call.md` changes its words), 7 by the rehearsal record; acceptance tests of P2 hold, 5 by run 2 of the record; checker tests and `test_layout.py` OK; `git diff --check main` clean | ⚠️ blocked I3, I5, I6, I8 | wave 2 | `feat/split-layout-reference/F1-split-shared-reference` | |
+| F1 | `split-shared-reference` | A Codex session can read the whole shared reference | P1, P2 | A (1), B (1), C (1), D (1), E (2), F (2) | acceptance tests of `solutions/P1-split-layout.md` hold (test 4 as `solutions/P2-read-one-per-call.md` changes its words), 7 by the rehearsal record; acceptance tests of P2 hold, 5 by run 2 of the record; checker tests and `test_layout.py` OK; `git diff --check main` clean | ✅ merged | | `feat/split-layout-reference/F1-split-shared-reference` | 11be3c8 |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -17,8 +17,8 @@ Merged: short hash of the merge commit into the main branch.
 
 | Wave | File | Tasks | Status |
 |---|---|---|---|
-| 1 | `waves/w01.md` | A, B (after A), C, D (after A, B, C) | ⚠️ I3, I5, I6, I8 |
-| 2 | `waves/w02.md` | E, F (after E) | ⬜ |
+| 1 | `waves/w01.md` | A, B (after A), C, D (after A, B, C) | ✅ |
+| 2 | `waves/w02.md` | E, F (after E) | ✅ |
 
 ## Tasks
 
@@ -27,9 +27,9 @@ Merged: short hash of the merge commit into the main branch.
 | A | `split-reference-files` | F1 | 1 | medium | ✅ |
 | B | `reference-layout-test` | F1 | 1 | medium | ✅ (I1, I2 accepted by the user) |
 | C | `skills-read-whole` | F1 | 1 | low | ✅ |
-| D | `split-layout-rehearsal` | F1 | 1 | medium | ⚠️ I3, I5, I6, I8 |
-| E | `read-one-per-call` | F1 | 2 | low | ⬜ |
-| F | `split-layout-rehearsal-2` | F1 | 2 | medium | ⬜ |
+| D | `split-layout-rehearsal` | F1 | 1 | medium | ✅ (I3 accepted by the user) |
+| E | `read-one-per-call` | F1 | 2 | low | ✅ (I3, I12, I13 accepted by the user) |
+| F | `split-layout-rehearsal-2` | F1 | 2 | medium | ✅ (I14, I15, I16, I17, I18 accepted by the user) |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/split-layout-reference` and
