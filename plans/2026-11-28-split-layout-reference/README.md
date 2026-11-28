@@ -18,7 +18,7 @@ Merged: short hash of the merge commit into the main branch.
 | Wave | File | Tasks | Status |
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, B (after A), C, D (after A, B, C) | ⚠️ I3, I5, I6, I8 |
-| 2 | `waves/w02.md` | E, F (after E) | ⬜ |
+| 2 | `waves/w02.md` | E, F (after E) | 🔄 since 2026-11-28 17:53 |
 
 ## Tasks
 
@@ -28,8 +28,8 @@ Merged: short hash of the merge commit into the main branch.
 | B | `reference-layout-test` | F1 | 1 | medium | ✅ (I1, I2 accepted by the user) |
 | C | `skills-read-whole` | F1 | 1 | low | ✅ |
 | D | `split-layout-rehearsal` | F1 | 1 | medium | ⚠️ I3, I5, I6, I8 |
-| E | `read-one-per-call` | F1 | 2 | low | ⬜ |
-| F | `split-layout-rehearsal-2` | F1 | 2 | medium | ⬜ |
+| E | `read-one-per-call` | F1 | 2 | low | 🔄 |
+| F | `split-layout-rehearsal-2` | F1 | 2 | medium | 🔄 |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/split-layout-reference` and
