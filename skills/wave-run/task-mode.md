@@ -1,6 +1,7 @@
 # wave-run — task mode
 
-Read by the `wave-run` coordinator only when `SKILL.md` step 1 says so.
+Read by the `wave-run` coordinator when `SKILL.md` step 1 says so, and by a task-mode session as its first file after
+`SKILL.md`.
 
 One task in one fresh session, whose model is of the task's tier or higher and which has the task's `Needs`.
 
@@ -29,11 +30,9 @@ One task in one fresh session, whose model is of the task's tier or higher and w
     empty; direct task: a commit after the head recorded in the waiting record whose subject starts
     `<plan> <feature-id> / <task-id>:`) and the waiting line has no `(fix <k>/2)` for it → change nothing; report
     `already committed <short hash>`.
-  - Otherwise do the task from its prompt in the
-    prepared worktree, commit there, adding the task's files by name and no generated files (as the header of `SKILL.md` step 4 says) (`<plan> <feature-id> / <task-id>: <short>`, with the trailer
-    `Wave-Model: <exact model ID>` in one trailer block with any other trailer), run the check command,
-    write nothing under `plans/`, and report the result in the language of the user's messages in this session
-    and the next command `/wave-run <plan folder> <N>` · `$wave-run <plan folder> <N>`.
+  - Otherwise do the task from its prompt in the prepared worktree, commit there by "Commit rules" below, run the
+    check command, write nothing under `plans/`, and report the result in the language of the user's messages in this
+    session and the next command `/wave-run <plan folder> <N>` · `$wave-run <plan folder> <N>`.
   - Commit subject: `<plan>` is the README header's `slug:` value, never the project's name, the README title or the
     plan folder name — the slug `textkit-slug` gives `textkit-slug F1 / A: add slugify helper`, not `textkit F1 / A: …`.
     After a commit succeeds, read `git log -1 --format=%s`; when it does not start `<plan> <feature-id> / <task-id>: `,
@@ -55,11 +54,35 @@ Checked: <command> → <result>
 Not checked: <what, and why>
 Problems: **[wave <N> / task <ID> / feature <F>] <essence>** — where: <file:line>; expected / got; proposal: <…>
 
+## Commit rules
+
+They hold for every commit of a task session, a fix commit and a reworded one included. They are written out here
+because a task session cannot rely on seeing the launch header of `SKILL.md` step 4.
+
+- Commit on the branch of the prepared worktree. Do not switch branches, do not merge, do not push, do not touch other
+  worktrees or the main checkout.
+- Add every file you created or changed for the task by name (`git add <file> …`; never `git add -A`, `git add .` or
+  `git commit -a`), and never commit generated files (bytecode, caches, build or test output).
+- Subject: `<plan> <feature-id> / <task-id>: <short>`; what `<plan>` is: "Commit subject" under "Task session".
+- End the message with one trailer block: a blank line, then `Wave-Model: <the exact model ID this session runs on>`
+  and any other trailer (`Co-Authored-By: …`) on the lines right after it, with no blank line between them.
+- Write the message and every file as UTF-8 without a byte order mark: commit with
+  `git commit -m "<subject>" --trailer "Wave-Model: <model ID>"` (one more `--trailer` per other trailer,
+  `-m "<body>"` before them when you need one), or with `git commit --file <file>` where the file was written without
+  a mark (bash `printf`; PowerShell `[System.IO.File]::WriteAllText(<path>, <text>)`). Never write a message or a
+  file with Windows PowerShell's `Set-Content`, `Out-File` or `>`, which add the mark.
+- Write code, comments, docs and commit messages in English, even where the existing text is not.
+- In Codex, when the sandbox refuses a write (`.git`, a ref, a file or a check in a worktree), run the same command
+  again with escalated permissions; asking for them is not a question to the user. If that is refused too, or this
+  session cannot ask for them, stop with
+  `Stop git-read-only: <the refused path> — next: <the command to run again>`. Never work around a refusal.
+
 ## Fix requests
 
 When the resume must change a task's work (`SKILL.md`, "Fix loop") and has no subagent to send it to, it writes
 into the wave file's "Execution" a line `Fix <ID> <k>/2: <what to change; the error text, at most 20 lines>` and
 ends the Execution again with the waiting line, the task marked `(fix <k>/2)`, committed as
 `Plan <plan>: wave <N> waiting for task mode`. A task session whose ID carries that mark reads the last
-`Fix <ID> <k>/2` line, makes that change on the task's branch in the prepared worktree, commits it with a new
-report block, and runs the check. After the second attempt the task is ⚠️ as "Fix loop" says.
+`Fix <ID> <k>/2` line, makes that change on the task's branch in the prepared worktree, commits it by "Commit rules"
+with a new report block, and runs the check. A request that says "as the header says" means "Commit rules". After the
+second attempt the task is ⚠️ as "Fix loop" says.
