@@ -3,6 +3,11 @@
 Read by the `wave-run` coordinator when `SKILL.md` step 1 says so, and by a task-mode session as its first file after
 `SKILL.md`.
 
+A task-mode session reads these skill files right after its tier gate (below): `wave-plan/layout.md` and
+`wave-plan/layout-agents.md`; in Codex also `wave-plan/layout-codex.md`, whose git-write rules hold for every write
+of the session; in a coordinated run also `wave-plan/layout-coordinated.md`. Each whole, in a tool call of its own
+that prints that file and nothing else.
+
 One task in one fresh session, whose model is of the task's tier or higher and which has the task's `Needs`.
 
 - Coordinator: in step 4 prepare the task's worktree (task worktree or feature worktree, see `SKILL.md` step 4) but
@@ -22,10 +27,10 @@ One task in one fresh session, whose model is of the task's tier or higher and w
   <tool>".
 - Task session (`/wave-run <plan folder> <N> task <ID>` · `$wave-run <plan folder> <N> task <ID>`):
   first apply the tier gate (`layout.md`, "Tier gate"): name the exact model this session runs on; below the
-  task's tier, or unknown → stop `tier-mismatch` and do nothing else. Then check the wave is 🔄 with
-  `Waiting: task mode` naming `<ID>`, and that the session has the task's `Needs`; otherwise stop
-  `capability-missing`. Read only
-  `README.md`, the wave file and the solution files the prompt names.
+  task's tier, or unknown → stop `tier-mismatch` and do nothing else. Then read the skill files named at the top of this
+  file. Then check the wave is 🔄 with `Waiting: task mode` naming `<ID>`, and that the session has the task's `Needs`;
+  otherwise stop `capability-missing`. Of the plan, read only `README.md`, the wave file and the solution files the
+  prompt names.
   - Already done: the task has its commits (task branch: `git log feat/<plan>/<feature>..<task branch>` is not
     empty; direct task: a commit after the head recorded in the waiting record whose subject starts
     `<plan> <feature-id> / <task-id>:`) and the waiting line has no `(fix <k>/2)` for it → change nothing; report

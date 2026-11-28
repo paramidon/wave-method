@@ -90,7 +90,7 @@ trust_level = "trusted"
 Then open a new Codex chat: a running one keeps its old permissions. The sandbox stays on: Codex reads everything and
 writes only below `<parent>` and in the temp folder. Keep `.codex/config.toml` out of git (add it to
 `.git/info/exclude`). Where the profile cannot be used, full access works too (`codex -s danger-full-access`). Details:
-`skills/wave-plan/layout.md`, "Vendors".
+`skills/wave-plan/layout-codex.md`, "Permissions in Codex".
 
 On Windows the worktrees that Codex creates under the profile belong to the sandbox account (`CodexSandboxOffline`),
 and git in your own shell refuses them with `detected dubious ownership`. Review the branches from the main
@@ -189,7 +189,7 @@ shows what each feature is waiting for (features waiting for your review come wi
 waves, and the next command. If a wave reports problems, re-plan them with `/wave-plan plans/2026-11-02-csv-export`.
 A feature whose fixes keep failing is escalated at its second re-plan and held at its third until you give a direction
 (`/wave-plan plans/2026-11-02-csv-export override F2: <what to do>`); see
-[Re-plan escalation](skills/wave-plan/layout.md#re-plan-escalation).
+[Re-plan escalation](skills/wave-plan/layout-plans.md#re-plan-escalation).
 
 ### A long backlog
 
@@ -256,7 +256,7 @@ Auto-approval requires all five conditions.
 
 If any of the first four conditions fails, the feature becomes ⚠️ blocked with a problem entry. A feature
 outside auto-approval solely because of condition 5 waits for your review. The
-[decision table](skills/wave-plan/layout.md#decision-table) gives the fixed answers for the other points where
+[decision table](skills/wave-plan/layout-flow.md#decision-table) gives the fixed answers for the other points where
 `wave-run` asks or waits.
 
 ### Unattended runs: wave-auto
@@ -458,9 +458,9 @@ The skills follow these rules on every run:
 
 | What | Where |
 |---|---|
-| Models per tier | `wave-plan/layout.md`, "Model tiers" (or a `Models:` line in one plan's README) |
+| Models per tier | `wave-plan/layout-agents.md`, "Model tiers" (or a `Models:` line in one plan's README) |
 | Difficulty scale and the size of one plan | `wave-triage/difficulty.md` |
-| Plan layout, statuses, reading rules, Markdown rules | `wave-plan/layout.md` (single source of truth) |
+| Plan layout, statuses, reading rules, Markdown rules | `wave-plan/layout.md` and the `layout-*.md` files it lists (single source of truth) |
 | File templates | `wave-plan/templates.md` |
 | Language | the skills talk in the language you write in; everything written to the repository is English, always (a non-English doc a task changes is translated) |
 | Flow of a plan | the README `Flow:` line, written by `wave-plan` and changed with `/wave-run <plan folder> flow …` |

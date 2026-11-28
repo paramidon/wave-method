@@ -36,7 +36,11 @@ with `branch refs/heads/triage/<topic>`.
 
 ## What to read
 
-Read only the following, according to `layout.md`, "Who reads what":
+Of the skill files, read `wave-plan/layout.md`, then the `layout-*.md` files beside it that its "Who reads what"
+lists for `wave-status`: each whole, in a tool call of its own that prints that file and nothing else, never by a search
+or a line range.
+
+Of the plans, read only the following, according to `layout.md`, "Who reads what":
 
 - Each plan's `README.md` from the tracking branch when `plan/<plan>` exists
   (`git show plan/<plan>:<plan folder>/README.md`), otherwise from the main checkout. Use its Features columns
