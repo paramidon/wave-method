@@ -263,6 +263,7 @@ E1–E3, findings, "Not verified". A step that differs from its expectation is a
    from the table, or a reference to a name that is not there, it fails and names it (tried on a copy, not committed).
 4. `git grep -n "whole, with a command that reads that file alone" -- skills` finds `wave-auto`, `wave-plan`,
    `wave-run`, `wave-status` and `wave-triage` `SKILL.md` (a line break may split the words: then check by reading).
+   Since the re-plan of 2026-11-28 the words are "in a tool call of its own": `solutions/P2-read-one-per-call.md`, test 2.
 5. `git grep -n -E "layout\.md#" -- README.md CONTRIBUTING.md` prints nothing.
 6. `python skills/wave-plan/scripts/test_status_check.py` → OK; `status_check.py` on every `examples/*/` → no output;
    `git diff --check main` → no output.
