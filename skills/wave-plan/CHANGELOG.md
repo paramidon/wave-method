@@ -13,7 +13,9 @@ and no other file carries a version. Changes since the last tag go into a line
   word from its own section "Stop `git-read-only`", with a filled example; the block is printed in English as written.
   Task subagents write commit messages and files without a byte order mark, and `wave-run` sends a task whose commit
   subject or new file starts with one back to its fix loop. `wave-status` takes leftover worktrees only from
-  `git worktree list` and suggests `git worktree prune` for one whose folder is gone.
+  `git worktree list` and suggests `git worktree prune` for one whose folder is gone. `wave-run` sends a task whose
+  commit subject does not start `<plan> <feature-id> / <task-id>: ` back to its fix loop, and the launch header and
+  task mode say that `<plan>` is the plan's slug, not the project's name.
 - v2.14.0 (2026-11-28) — the flow form `/wave-run <plan folder> flow autonomous` switches a plan of an index part to the
   index's shared `integration/<topic>` instead of `integration/<plan>` (`layout.md`, "Names"); `status_check.py`
   reports `flow-target` for an index part whose `target:` names another branch.

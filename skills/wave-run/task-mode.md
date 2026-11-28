@@ -34,6 +34,10 @@ One task in one fresh session, whose model is of the task's tier or higher and w
     `Wave-Model: <exact model ID>` in one trailer block with any other trailer), run the check command,
     write nothing under `plans/`, and report the result in the language of the user's messages in this session
     and the next command `/wave-run <plan folder> <N>` · `$wave-run <plan folder> <N>`.
+  - Commit subject: `<plan>` is the README header's `slug:` value, never the project's name, the README title or the
+    plan folder name — the slug `textkit-slug` gives `textkit-slug F1 / A: add slugify helper`, not `textkit F1 / A: …`.
+    After a commit succeeds, read `git log -1 --format=%s`; when it does not start `<plan> <feature-id> / <task-id>: `,
+    reword that commit, the one just made, keeping its body and trailer block.
   - The last commit of the task carries the report's `Done:`, `Try:`, `Not checked:` and `Problems:` lines as one
     paragraph of its body, right before the trailer block, so the resume can read them (`SKILL.md` step 5).
   - Coordinated run: end with the `task` return line of `layout.md`, "Coordinated runs", instead of the report.
