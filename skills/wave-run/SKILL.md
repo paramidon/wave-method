@@ -17,10 +17,11 @@ cover every commit of such a session, which gets no launch header (step 4).
 
 ## Layout
 
-Read `wave-plan/layout.md` first: plan folder layout, **what the coordinator reads**, model
-tiers, branch and worktree names, status rules, "Running waves", the problem-log format and the Markdown
-rules, "Main readiness", "Feature review" and "Archive". It is the single source of truth; this skill does not
-repeat it.
+Read `wave-plan/layout.md` first, then the `layout-*.md` files beside it that its "Who reads what" lists for your
+role: each whole, with a command that reads that file alone, never by a search or a line range (a long output is cut
+in the middle). Together they are the single source of truth for the plan folder layout, **what the coordinator
+reads**, model tiers, branch and worktree names, status rules, "Running waves", the problem-log format and the
+Markdown rules, "Main readiness", "Feature review" and "Archive"; this skill does not repeat them.
 
 Arguments: the plan folder and the wave number. Without a number, take the first wave with status ⬜ or ❌; if
 there is none but a feature is `👀 review`, offer the ready features for review (see `wave-run/merge.md`).

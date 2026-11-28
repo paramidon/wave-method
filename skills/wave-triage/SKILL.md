@@ -5,7 +5,9 @@ description: First stage of the wave-triage → wave-plan → wave-run pipeline.
 
 # wave-triage — analyse a task list and split it into plannable parts
 
-Folder layout and branch names come from `wave-plan/layout.md`.
+Folder layout and branch names come from `wave-plan/layout.md`. Read it first, then the `layout-*.md` files beside it
+that its "Who reads what" lists for `wave-triage`: each whole, with a command that reads that file alone, never by a
+search or a line range.
 
 Language: talk to the user in the language of their messages; write everything into the repository in English,
 always (`wave-plan/layout.md`, "Language"). Start and end time of the run: `wave-plan/layout.md`, "Run times".
