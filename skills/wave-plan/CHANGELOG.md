@@ -4,6 +4,16 @@ Releases are git tags `vMAJOR.MINOR.PATCH`; the release workflow copies the tag 
 and no other file carries a version. Changes since the last tag go into a line
 `- Unreleased — …` at the top; a release renames it to the tag and date.
 
+- Unreleased — Codex with approvals works again without the permission profile (a regression of v2.13.0): `wave-auto`
+  no longer stops `git-read-only` before trying; a write the sandbox refuses is run again with escalated permissions,
+  and Codex subagents get a `Git writes:` prompt line. `git-read-only` is left for a refused escalation or approval
+  policy `never`, and in Codex prints the permission and trust lines filled in with the machine's paths. The profile in
+  README and `layout.md` writes paths in single quotes: double-quoted Windows paths were not valid TOML.
+  `wave-auto` prints the `git-read-only` stop line, the permission block and the report of a run with no step word for
+  word from its own section "Stop `git-read-only`", with a filled example; the block is printed in English as written.
+  Task subagents write commit messages and files without a byte order mark, and `wave-run` sends a task whose commit
+  subject or new file starts with one back to its fix loop. `wave-status` takes leftover worktrees only from
+  `git worktree list` and suggests `git worktree prune` for one whose folder is gone.
 - v2.14.0 (2026-11-28) — the flow form `/wave-run <plan folder> flow autonomous` switches a plan of an index part to the
   index's shared `integration/<topic>` instead of `integration/<plan>` (`layout.md`, "Names"); `status_check.py`
   reports `flow-target` for an index part whose `target:` names another branch.

@@ -127,10 +127,14 @@ Feature status comes first: the user reads it before anything about waves.
   status check of `layout.md`, "Statuses").
   May run the script read-only on a plan folder of the tracking branch's worktree; otherwise check by reading.
 - `Leftovers:` task branches or worktrees of waves that are not 🔄; feature worktrees of merged features; a
-  tracking branch of an archived plan. Give a suggested cleanup command for each, as described below. In autonomous
-  flow the kept branches of auto-merged features are leftovers only once the integration branch is in
-  `<main branch>`. A target claim whose holder line names a wave that is not 🔄 on that plan's tracking branch:
-  suggest `git update-ref -d refs/wave-method/claims/integration/<name>`, once the user is sure no run holds it.
+  tracking branch of an archived plan. Give a suggested cleanup command for each, as described below.
+  A worktree is a leftover only when `git worktree list --porcelain` lists it, at the path it lists: never take
+  a worktree path from a README, a review brief, a wave file or the naming rule of `layout.md`. A listed worktree
+  marked `prunable` (its folder is gone) is a leftover with the command `git worktree prune`. A branch is a leftover
+  only when `git branch --list` lists it.
+  In autonomous flow the kept branches of auto-merged features are leftovers only once the integration branch is in
+  `<main branch>`. A target claim whose holder line names a wave that is not 🔄 on that plan's tracking branch: suggest
+  `git update-ref -d refs/wave-method/claims/integration/<name>`, once the user is sure no run holds it.
   A coordinator claim (`refs/wave-method/claims/auto/<name>`, `wave-auto`) is a leftover too: suggest
   `git update-ref -d refs/wave-method/claims/auto/<name>`, once the user is sure no `wave-auto` session runs.
   Never a triage in progress: neither its branch nor its worktree, which holds records not committed yet. A triage
@@ -229,7 +233,8 @@ Started: <YYYY-MM-DD HH:MM> · Finished: <YYYY-MM-DD HH:MM> (<duration>)
 
 The commands in this subsection are suggestions for the user's report only. Do not execute them.
 
-- Leftover worktree: `git worktree remove <absolute worktree path>`.
+- Leftover worktree: `git worktree remove <absolute worktree path>`, the path as `git worktree list --porcelain`
+  prints it; a `prunable` one: `git worktree prune`.
 - Leftover task, feature or tracking branch: `git branch -d <branch>`; suggest removing an attached worktree
   first. Do not suggest forced deletion.
 - A ready feature: `/wave-run <plan folder> merge <F-ID>` · `$wave-run <plan folder> merge <F-ID>`, for use after

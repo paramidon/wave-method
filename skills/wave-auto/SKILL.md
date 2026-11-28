@@ -36,7 +36,8 @@ Options come first. A bare `HH:MM` is the next such time after the start of the 
   Every change is made by a step's subagent through its skill. The token and oid of its claim live in the
   conversation only: never in a file, not even in a temp folder, and never in a shell variable that a later command
   needs. The command that takes the claim prints the oid, and the release or takeover command has it
-  written out literally (`wave-plan/layout.md`, "Target claim").
+  written out literally (`wave-plan/layout.md`, "Target claim"). Its claim commands are git writes: in Codex a refused
+  one is run again escalated (`wave-plan/layout.md`, "Vendors", "Git writes in Codex").
 - It reads nothing of `plans/` but the "Open questions" of an index on its triage branch, when it asks them. It never
   reads plan READMEs, wave files, solutions or task prompts, and never retells a subagent's output beyond its return
   line.
@@ -50,7 +51,7 @@ Options come first. A bare `HH:MM` is the next such time after the start of the 
   and read the clock.
 - It writes the user only what this skill names: the `Started:` and `Capabilities:` lines, the progress lines, the
   `Resume:` line, its questions (the flow question in the words of "Flow question"), a line that it waits for running
-  steps, a stop line and the final report. It adds no
+  steps, a stop line, the permission block of a `git-read-only` stop, and the final report. It adds no
   summary, comment or explanation of its own. Its first message starts with the `Started:` line: no sentence comes
   before it. It reads the clock before it writes any text, so that line always carries the time (`Started: 2026-11-26
   19:57`): never a `Started:` line without a time, never a second one. It never restates its questions, results or plans
@@ -68,16 +69,18 @@ At the start, from the tools this session has (`wave-plan/layout.md`, "Environme
   README `Models:` line may only name a tier or higher. Name each tier's model as that row says, also when the tool
   does not list it; never launch a step on another tier's model;
 - starting a session;
-- git writes: whether this session may write the main checkout's `.git` and the folder that holds it — in Codex,
-  from the sandbox and writable folders its environment states (`wave-plan/layout.md`, "Vendors", "Permissions in
-  Codex"); no → stop `git-read-only` before any step;
+- git writes: `direct`, `escalated` or `none` (`wave-plan/layout.md`, "Vendors", "Git writes in Codex"; in Claude Code
+  `direct`), judged from what the environment states, never by a probe write.
+  `none` → stop `git-read-only` before any step, printed as "Stop `git-read-only`" writes it.
+  `escalated` → go on: never stop because `.git` or the folder that holds the repository is not writable without
+  approval;
 - the tools a task's `Needs` names (checked when a task needs one).
 
 Print one line `Capabilities: …`, for example in Claude Code and in Codex:
 
 ```
-Capabilities: subagents · parallel · model choice (low haiku, medium sonnet, high opus) · session start no
-Capabilities: subagents · parallel 3 · model choice (low gpt-6-luna, medium gpt-6.2-sol, high gpt-6.2-astra) · session start no
+Capabilities: subagents · parallel · model choice (low haiku, medium sonnet, high opus) · session start no · git writes direct
+Capabilities: subagents · parallel 3 · model choice (low gpt-6-luna, medium gpt-6.2-sol, high gpt-6.2-astra) · session start no · git writes escalated
 ```
 
 Neither subagents nor starting a session → stop `no-subagents`, `next:` the manual commands (`/wave-triage`,
@@ -86,7 +89,8 @@ Neither subagents nor starting a session → stop `no-subagents`, `next:` the ma
 ## Step prompt
 
 Every step's subagent gets exactly this prompt (the first line only for a medium or high step; the second only for
-such a step where the vendor states no model ID: `wave-plan/layout.md`, "Tier gate", "Lookup line"):
+such a step where the vendor states no model ID: `wave-plan/layout.md`, "Tier gate", "Lookup line"; the `Git writes:`
+line only in Codex):
 
 ```
 Required tier: <tier> — <models of that tier or higher>. Stop if this session runs a weaker model.
@@ -95,6 +99,7 @@ Coordinated run · step <step> · unit <unit> · return: wave-plan/layout.md, "C
 Skills folder: <absolute wave skills folder>
 Repository: <absolute path of the main checkout>
 Report language: English
+Git writes: when the sandbox refuses a write (.git, a ref, a file or a check in a worktree), run the same command again with escalated permissions; asking for them is not a question to the user. If that is refused too, or this session cannot ask for them, stop with "Stop git-read-only: <the refused path> — next: <the command to run again>". Never work around a refusal.
 Run the skill <skill> with the arguments: <arguments>
 Read <skills folder>/<skill>/SKILL.md and follow it as if the user had typed that command in a fresh session.
 You are a subagent of a coordinator: ask nothing, start no subagent, and end with only the return line of that
@@ -106,6 +111,7 @@ runs"; `<tier>` is its Tier column, and `<models of that tier or higher>` come f
 `Models:` line). The `navigate` step takes `wave-auto/navigator.md` and `start <start> · skip <units, or none>` for
 `<skill>` and `<arguments>` and replaces the last three lines with
 `Read <skills folder>/wave-auto/navigator.md and follow it with: start <start> · skip <units, or none>`.
+The `navigate` and `status` steps only read: their prompts have no `Git writes:` line.
 The `triage-answers` step appends `Answers:` and the user's answer verbatim. Model: the tier's model choice.
 Launch every step with a fresh context and its tier's model, as the row of this vendor in `wave-plan/layout.md`,
 "Vendors", says (Codex: `fork_turns: "none"`, `model: <model ID>`), and wait for its result as that row says.
@@ -212,16 +218,18 @@ result is its `next:` or `done` line.
    this session), in parallel up to the parallel limit, each on its tier's model: all of them at once when the limit
    allows (in Claude Code in one message), otherwise the next as one returns. Wait until every one of them has
    returned.
-2. Only then: each listed task that cannot run here goes to "Session fallback".
-3. No task of 1 returned a stop (`tier-mismatch`, `capability-missing`, …) and no task of 2 was halted → the `wave`
-   step again (the resume). Otherwise halt the unit with the first such stop or halt, and do not resume: the commits
-   of the other tasks stay on their branches, and the next `/wave-auto <start>` · `$wave-auto <start>` resumes the
-   wave, where they return `already committed`.
+2. Only then: each listed task that cannot run here goes to "Session fallback". Once any task has returned a stop
+   that ends the run ("Results of steps"), start no further one.
+3. A task of 1 or 2 returned a stop that ends the run (`git-read-only` among them, "Results of steps") → end the run
+   with the first such stop, whatever the other tasks returned. Else no task of 1 returned a stop (`tier-mismatch`,
+   `capability-missing`, …) and no task of 2 was halted → the `wave` step again (the resume). Otherwise halt the unit
+   with the first such stop or halt. Without a resume the commits of the other tasks stay on their branches, and the
+   next `/wave-auto <start>` · `$wave-auto <start>` resumes the wave, where they return `already committed`.
 
 A task ID run 3 times in one dispatch (once and two fix requests) and listed again → halt the unit `step-failed`.
 
-A halt never ends the run and prints no `Stop` line: the unit goes to "Halts", and the loop navigates again with that
-unit skipped ("Loop").
+A halt of one unit never ends the run and prints no `Stop` line: the unit goes to "Halts", and the loop navigates
+again with that unit skipped ("Loop").
 
 When the navigator line is `next: tasks …`, the wave is already waiting: start from the `task` steps of that line.
 
@@ -229,7 +237,8 @@ When the navigator line is `next: tasks …`, the wave is already waiting: start
 
 A return line that does not match its step's form (or no return) → run the step once more; again wrong → halt the
 unit `step-failed: <step>`. A `Stop <code>` return halts its unit with that line, except `target-unsafe`,
-`target-conflict` and `target-unmerged`, which halt every unit of the run (one index shares one target) and end it.
+`target-conflict`, `target-unmerged` (one index shares one target) and `git-read-only` (every unit writes one
+repository), which halt every unit of the run and end it.
 A `triage-*` stop ends the run (nothing else can run before the index exists).
 
 ## Session fallback
@@ -265,7 +274,7 @@ that its report does not list this run's own claim. Read the clock and print:
 
 ```
 ## wave-auto · <start>
-Run: <n> steps · ended by <done | rail: until <time> | rail: steps <N> | stop <code>> · <capabilities line>
+Run: <n> steps · ended by <done | rail: until <time> | rail: steps <N> | stop <code>> · <the capabilities line without "Capabilities: ">
 
 ### Steps
 
@@ -291,6 +300,8 @@ Started: <…> · Finished: <…> (<duration>)
 The Steps table has one row per step this run launched other than `navigate` and `status`, in the order launched;
 `<n>` in `Run:` is the number of its rows, counted after the table is written, never from memory. Halts lists the
 `halt` lines the navigator returned and the units halted by "Results of steps".
+When no step ran, `### Steps` holds the one line `none` instead of the table and `### Status` the one line
+`not run: no step ran`; every other part is written as the template shows.
 
 `<start>` in the title and in `Continue:` is the start as typed: for a list start the index path once `triage-ask`
 returned one, else the list verbatim; never a summary, a title of its own or a placeholder such as
@@ -298,7 +309,8 @@ returned one, else the list verbatim; never a summary, a title of its own or a p
 `— next: <command or action>`.
 
 The final report is this template and nothing else: no paragraph, section or note is added between or inside its
-parts, the `status` report is copied verbatim, and nothing follows the `Started: … · Finished: …` line. `### Next`
+parts, the `status` report is copied verbatim, and nothing follows the `Started: … · Finished: …` line. The one
+exception: the permission block of a `git-read-only` stop, printed right after the stop line. `### Next`
 holds only the `Continue:` line, or `- none` when nothing is halted, waiting or cut by a rail. After the `status` step
 returns, the only command the coordinator runs reads the clock.
 
@@ -308,13 +320,16 @@ Every stop prints `Stop <code>: <one line> — next: <command or action>` as the
 `Started:` line. A stop that ends the run releases the claim, then prints the report of "End of the run", without the
 `status` step when no step ran.
 
+For `git-read-only` the stop line, in Codex the permission block, and the report are printed word for word as
+"Stop `git-read-only`" below writes them.
+
 Stops that end the run:
 
 | Code | When | Next |
 |---|---|---|
 | `no-start` | the command has no `<start>` | `/wave-auto <list>`<br>`$wave-auto <list>`<br>`/wave-auto plans/<date>-<topic>/index.md`<br>`$wave-auto plans/<date>-<topic>/index.md`<br>`/wave-auto <plan folder>`<br>`$wave-auto <plan folder>` |
 | `no-subagents` | the session has neither subagents nor a way to start a session | `/wave-triage <list>`<br>`$wave-triage <list>`<br>`/wave-plan <index path> part <K>`<br>`$wave-plan <index path> part <K>`<br>`/wave-run <plan folder> <N>`<br>`$wave-run <plan folder> <N>` |
-| `git-read-only` | the session cannot write the main checkout's `.git` ("Capabilities"), or a step returns it | grant the permissions of `wave-plan/layout.md`, "Vendors", "Permissions in Codex", then `/wave-auto <start>`<br>`$wave-auto <start>` |
+| `git-read-only` | the session's git writes are `none` ("Capabilities"), an escalated write of the coordinator is refused too, or a step returns it | in Codex add the permission block, open a new Codex chat, then `/wave-auto <start>`<br>`$wave-auto <start>`; elsewhere allow git and file writes, then the same command |
 | `wave-running` | the coordinator claim is refused and the user said the holder is not gone | wait for the holder, or release `refs/wave-method/claims/auto/<name>` once sure no `wave-auto` session runs, then `/wave-auto <start>`<br>`$wave-auto <start>` |
 | `target-unsafe`, `target-conflict`, `target-unmerged`, any `triage-*` stop | passed through from a step ("Results of steps") | the `next:` of the step's own stop line |
 
@@ -330,6 +345,112 @@ run goes on with the other units and ends with them in "Halts":
 | `tier-missing` | a step needs a model of a tier this session cannot choose and no session can be started for it | its command in both forms ("Session fallback"), in a fresh session with the models of that tier, then `/wave-auto <start>`<br>`$wave-auto <start>` |
 | `capability-missing` | a task's `Needs` names a tool this session lacks and no session can be started | the task's command in both forms ("Session fallback"), then `/wave-auto <start>`<br>`$wave-auto <start>` |
 | any other `Stop <code>` of a step (`tier-mismatch`, …) | returned by a step ("Results of steps") | the `next:` of the step's own stop line |
+
+### Stop `git-read-only`
+
+Print this stop's line, in Codex its permission block, and its report exactly as written here, in English, whatever
+the user's language: copy each line character by character and replace only each `<…>`. Translate, reword, shorten,
+merge or add nothing; keep every line, blank line and fence. The values:
+
+- `<repository>`: the main checkout of start phase 1; on Windows with backslashes, as Codex states its writable root.
+- `<parent>`: the folder that holds `<repository>`. `<home>`: `CODEX_HOME`, else `.codex` in the user's home folder.
+- `<refused path>`: `<repository>/.git` (on Windows `<repository>\.git`) when no step ran; otherwise the path of the
+  refused write, or the path in the stop line a step returned.
+- `<start>`: the start as typed ("End of the run").
+- On Windows every `/` of a path in the block becomes `\` as well: `<repository>\.codex\config.toml`,
+  `'<repository>\.codex'`, `<home>\config.toml`, `<repository>\.git\info\exclude`, as in the example below.
+
+The stop line in Codex:
+
+```
+Stop git-read-only: <refused path> — next: add the permissions below and open a new Codex chat, then /wave-auto <start> · $wave-auto <start>
+```
+
+Elsewhere:
+
+```
+Stop git-read-only: <refused path> — next: allow git and file writes in the repository and in ../<repo-folder>.worktrees/, then /wave-auto <start> · $wave-auto <start>
+```
+
+In Codex a blank line and this permission block follow the stop line, with `$wave-auto <start>` for `<command>`
+(the same block as `wave-plan/layout.md`, "Vendors", "Permissions in Codex"):
+
+````
+Permissions for Codex. This chat keeps its old ones: a change applies only to a new chat.
+
+1. `<repository>/.codex/config.toml` — create it, or add to it, with `default_permissions` above its first `[…]` line:
+
+```toml
+default_permissions = "wave"
+
+[permissions.wave]
+filesystem = { ":root" = "read", '<parent>' = "write", ":tmpdir" = "write", '<repository>/.codex' = "read" }
+```
+
+2. `<home>/config.toml` — add this, unless it already has this entry (a second one breaks the file):
+
+```toml
+[projects.'<repository>']
+trust_level = "trusted"
+```
+
+3. Add `.codex/` to `<repository>/.git/info/exclude`, then open a new Codex chat in this project and run `<command>`.
+````
+
+Then a blank line and the report of "End of the run". Example: a Codex run in `D:\work\textkit` with the start
+`Add textkit/count.py with count_words(text).` whose git writes are `none`. Its first message is:
+
+```
+Started: 2026-11-28 02:19
+Capabilities: subagents · parallel 3 · model choice (low gpt-6-luna, medium gpt-6.2-sol, high gpt-6.2-astra) · session start no · git writes none
+```
+
+and its final message, the last one of the run, is:
+
+`````
+Stop git-read-only: D:\work\textkit\.git — next: add the permissions below and open a new Codex chat, then /wave-auto Add textkit/count.py with count_words(text). · $wave-auto Add textkit/count.py with count_words(text).
+
+Permissions for Codex. This chat keeps its old ones: a change applies only to a new chat.
+
+1. `D:\work\textkit\.codex\config.toml` — create it, or add to it, with `default_permissions` above its first `[…]` line:
+
+```toml
+default_permissions = "wave"
+
+[permissions.wave]
+filesystem = { ":root" = "read", 'D:\work' = "write", ":tmpdir" = "write", 'D:\work\textkit\.codex' = "read" }
+```
+
+2. `C:\Users\me\.codex\config.toml` — add this, unless it already has this entry (a second one breaks the file):
+
+```toml
+[projects.'D:\work\textkit']
+trust_level = "trusted"
+```
+
+3. Add `.codex/` to `D:\work\textkit\.git\info\exclude`, then open a new Codex chat in this project and run `$wave-auto Add textkit/count.py with count_words(text).`.
+
+## wave-auto · Add textkit/count.py with count_words(text).
+Run: 0 steps · ended by stop git-read-only · subagents · parallel 3 · model choice (low gpt-6-luna, medium gpt-6.2-sol, high gpt-6.2-astra) · session start no · git writes none
+
+### Steps
+
+none
+
+### Halts
+
+- none
+
+### Status
+
+not run: no step ran
+
+### Next
+
+- none
+
+Started: 2026-11-28 02:19 · Finished: 2026-11-28 02:20 (1 min)
+`````
 
 ## Resume
 

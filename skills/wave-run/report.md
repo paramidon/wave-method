@@ -84,7 +84,7 @@ Started: <YYYY-MM-DD HH:MM> · Finished: <YYYY-MM-DD HH:MM> (<duration>)
 
 | Section | When | Content |
 |---|---|---|
-| Stop line | the wave stopped | `SKILL.md`, "Stops"; it is the first line of the report |
+| Stop line | the wave stopped | `SKILL.md`, "Stops"; it is the first line of the report; for `git-read-only` in Codex the permission block of `layout.md`, "Vendors", "Permissions in Codex", follows it |
 | Title | always | the wave's status as README "Waves" now has it: ✅, ⚠️ with its entry IDs, ❌, or `🔄 waiting for task mode` |
 | Flow | always | the flow as the run read it, in the README syntax of `layout.md`, "Flow": `- Flow: manual` (also when absent), or `- Flow: autonomous · target: integration/<name> · manual review: <F-IDs>` (use the resolved target and omit the last part when the list is empty) |
 | Waves | always | one row per wave of the plan, from README "Waves"; `Tasks` lists the wave's task IDs |
@@ -112,7 +112,8 @@ Started: <YYYY-MM-DD HH:MM> · Finished: <YYYY-MM-DD HH:MM> (<duration>)
 
 ## Stop before the wave started
 
-Nothing was changed except, for `plan-defect`, the problem entry. The report is the stop line, the `Flow:` line, one or two lines on
+Nothing was changed except, for `plan-defect`, the problem entry. The report is the stop line (for `git-read-only` in
+Codex followed by the permission block), the `Flow:` line, one or two lines on
 what was found (the wave, feature or file it concerns), the "Waves" and "Features" tables of the wave report, and the
 times line.
 
