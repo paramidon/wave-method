@@ -13,9 +13,11 @@ folder (`wave-plan/layout.md`, "Skill paths").
 
 ## Layout
 
-Read `wave-plan/layout.md` first, above all "Flow", "Coordinated runs", "Model tiers", "Tier gate", "Environment
-capabilities", "Target claim" and "Results of an autonomous run". This skill does not repeat it. The navigator
-subagent reads `wave-auto/navigator.md`; the coordinator does not need it, except to know what it returns.
+Read `wave-plan/layout.md` first, then the `layout-*.md` files beside it that its "Who reads what" lists for this
+coordinator: each whole, with a command that reads that file alone, never by a search or a line range. Above all
+"Flow", "Coordinated runs", "Model tiers", "Tier gate", "Environment capabilities", "Target claim" and "Results of an
+autonomous run". This skill does not repeat them. The navigator subagent reads `wave-auto/navigator.md`; the
+coordinator does not need it, except to know what it returns.
 
 ## Input
 
