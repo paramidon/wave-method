@@ -8,7 +8,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `task-mode-commit-rules` | A task-mode session gets the commit rules even when its reads are cut | P1 | A (1), B (1) | acceptance tests of `solutions/P1-task-mode-commit-rules.md` hold; checker tests OK; `git diff --check main` clean | 🔄 | wave 1 | `feat/task-mode-commit-rules/F1-task-mode-commit-rules` | |
+| F1 | `task-mode-commit-rules` | A task-mode session gets the commit rules even when its reads are cut | P1 | A (1), B (1) | acceptance tests of `solutions/P1-task-mode-commit-rules.md` hold; checker tests OK; `git diff --check main` clean | ⚠️ blocked I1 | I1 | `feat/task-mode-commit-rules/F1-task-mode-commit-rules` | |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -16,14 +16,14 @@ Merged: short hash of the merge commit into the main branch.
 
 | Wave | File | Tasks | Status |
 |---|---|---|---|
-| 1 | `waves/w01.md` | A, B | 🔄 since 2026-11-28 16:39 |
+| 1 | `waves/w01.md` | A, B | ⚠️ I1 |
 
 ## Tasks
 
 | ID | Slug | Feature | Wave | Complexity | Status |
 |---|---|---|---|---|---|
-| A | `commit-rules-section` | F1 | 1 | medium | 🔄 |
-| B | `task-mode-pointer` | F1 | 1 | low | 🔄 |
+| A | `commit-rules-section` | F1 | 1 | medium | ⚠️ I1 |
+| B | `task-mode-pointer` | F1 | 1 | low | ✅ |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/task-mode-commit-rules` and
