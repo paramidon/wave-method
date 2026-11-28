@@ -16,6 +16,7 @@ quotes inside these files is found the same way.
 | `layout-codex.md` | Git writes in Codex · Permissions in Codex · Trust · Stop `git-read-only` |
 | `layout-flow.md` | Main readiness · Feature review · Flow · Auto-approval · Results of an autonomous run · Decision table |
 | `layout-integration.md` | Integration target · Target claim · Wait · Take over · Planning in autonomous flow · Assumed readings · Chained parts and the integration branch |
+| `layout-all-features.md` | All-features branch · All-features sync |
 | `layout-coordinated.md` | Coordinated runs · Steps · Coordinator claim |
 
 **Read every skill file whole**, each in a tool call of its own that prints that file and nothing else: never by a search,
@@ -48,11 +49,11 @@ read none of them; a coordinated step subagent reads its skill's row):
 
 | Reader | Always | Only when |
 |---|---|---|
-| `wave-run` coordinator | `layout-plans.md`, `layout-agents.md`, `layout-flow.md` | autonomous flow or the flow form: `layout-integration.md`; a coordinated run: `layout-coordinated.md`; Codex: `layout-codex.md` |
+| `wave-run` coordinator | `layout-plans.md`, `layout-agents.md`, `layout-flow.md` | autonomous flow or the flow form: `layout-integration.md`, `layout-all-features.md`; a coordinated run: `layout-coordinated.md`; Codex: `layout-codex.md` |
 | task-mode session | `layout-agents.md` | a coordinated run: `layout-coordinated.md`; Codex: `layout-codex.md` |
-| `wave-plan` | `layout-plans.md`, `layout-agents.md`, `layout-flow.md` | autonomous flow of planning: `layout-integration.md`; a coordinated run: `layout-coordinated.md`; Codex: `layout-codex.md` |
-| `wave-triage` coordinator | `layout-plans.md`, `layout-agents.md`, `layout-flow.md` | autonomous flow of planning: `layout-integration.md`; a coordinated run: `layout-coordinated.md`; Codex: `layout-codex.md` |
-| `wave-status` | `layout-plans.md`, `layout-flow.md`, `layout-integration.md` | — |
+| `wave-plan` | `layout-plans.md`, `layout-agents.md`, `layout-flow.md` | autonomous flow of planning: `layout-integration.md`, `layout-all-features.md`; a coordinated run: `layout-coordinated.md`; Codex: `layout-codex.md` |
+| `wave-triage` coordinator | `layout-plans.md`, `layout-agents.md`, `layout-flow.md` | autonomous flow of planning: `layout-integration.md`, `layout-all-features.md`; a coordinated run: `layout-coordinated.md`; Codex: `layout-codex.md` |
+| `wave-status` | `layout-plans.md`, `layout-flow.md`, `layout-integration.md`, `layout-all-features.md` | — |
 | `wave-auto` coordinator | `layout-agents.md`, `layout-flow.md`, `layout-integration.md`, `layout-coordinated.md` | Codex: `layout-codex.md` |
 
 A wave file holds everything its wave needs. If something is missing, that is a defect of the plan: record it in `problems.md` and do not look for it in other waves, `history.md` or `archive/`.
@@ -111,7 +112,8 @@ The skill files carry no version number. A release is a git tag `vMAJOR.MINOR.PA
 - `<name>` — the name of the plan's integration branch after `integration/`: from `target:` of the README `Flow:`
   line; else, for a plan of an index part (README header line `- Index: plans/<date>-<topic>/index.md part <K>`,
   the path in backticks or not), the index `<topic>`, the index folder name without its `YYYY-MM-DD-` prefix; else
-  `<plan>` ("Flow"). Used in autonomous flow only.
+  `<plan>` ("Flow"). Used in autonomous flow only. `all-features` is never a `<name>`: `integration/all-features`
+  gathers every integration branch ("All-features branch").
 - `<plan>` — the plan slug from the README header (`slug: …`).
 - `<plan folder>` — the plan folder's path relative to the repository root (`plans/2026-11-02-hop-tuning`).
 - `<feature>` — `<feature-id>-<feature-slug>` from the "Features" table (e.g. `F1-cheap-interbody-omega`).
@@ -123,6 +125,7 @@ The skill files carry no version number. A release is a git tag `vMAJOR.MINOR.PA
 | feature | `feat/<plan>/<feature>` | `../<repo-folder>.worktrees/<plan>-<feature-id>` |
 | task | `task/<plan>/<feature-id>-w<N>-<task>` | `../<repo-folder>.worktrees/<plan>-w<N>-<task-id>` — only when another task of the same feature runs at the same time (`wave-run` step 4) |
 | integration (autonomous flow) | `integration/<name>` | `../<repo-folder>.worktrees/integration-<name>` |
+| all features (autonomous flow) | `integration/all-features` | `../<repo-folder>.worktrees/integration-all-features` |
 
 Example: plan `interbody-periapsis`, feature F1, wave 2, task D → `feat/interbody-periapsis/F1-cheap-interbody-omega`, `task/interbody-periapsis/F1-w2-D-signed-speed-readouts`.
 
