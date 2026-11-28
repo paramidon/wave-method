@@ -27,6 +27,13 @@ in Codex. Print every command in both forms (`layout.md`, "Commands").
 In autonomous flow write `- Flow: autonomous · target: integration/<topic>` into the index header, right after the
 `- Index:` line, and never ask the user: each question of the steps below gets the answer of that subsection.
 
+In autonomous flow, before it reads project code (a full run: before step 2; the `ask` form: before its step 2), the
+run syncs `integration/all-features` (`layout.md`, "All-features sync"), with `<owner>` = `<topic>-triage`. Then every
+step and form of this index (`cluster` and `finish` included) reads project code in the all-features worktree when it
+exists, synced or not, never in the triage worktree, which holds `<main branch>`: work merged into
+`integration/all-features` but not yet into `<main branch>` counts as existing code. The `All features:` line goes into
+the answer, after the assumed lines; a coordinated run returns only its return line.
+
 ## Coordinated phases
 
 `wave-auto` runs triage as four steps (`layout.md`, "Coordinated runs"), so that the coordinator asks the user once,
@@ -54,7 +61,7 @@ between `ask` and `answers`, and launches the cluster subagents itself. The phas
 
 ## Output
 The index is `plans/<YYYY-MM-DD>-<topic>/index.md` (`<topic>`: 2–4 kebab-case words, unique in `plans/`
-including `plans/archive/`). There are two sizes:
+including `plans/archive/`, and never `all-features`; `layout.md`, "All-features branch"). There are two sizes:
 - At most 8 problems: everything stays in `index.md`, with the full problem records inline (template in
   step 6); no `triage/`.
 - More than 8 problems: one record per problem in `triage/P<n>.md` beside the index. `index.md` keeps only the
@@ -121,6 +128,8 @@ are that subagent's assigned `triage/P<n>.md` records. Its prompt must include:
 - The checklist above (Where, Likely cause, Difficulty with `difficulty.md`, Size, Depends on).
 - `Report language: <the language of the user's messages in this session>.`
 - In Codex, the `Git writes:` line of `layout.md`, "Vendors", "Git writes in Codex", verbatim.
+- Autonomous flow, when the all-features worktree exists: "Read project code in <absolute path of the all-features
+  worktree>, not in the triage worktree."
 - "Write the records in English; keep only the user's words verbatim in their own language. Mark a doc in
   another language that the problem changes as `non-English doc` in **Where**."
 - The record-file format from step 6 and the instruction: "Write one file `triage/P<n>.md` per problem in the
