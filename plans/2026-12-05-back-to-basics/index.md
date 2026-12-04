@@ -192,7 +192,7 @@
 > Then it lists features ready for review (branch, how to test, merge command), then what did not start and why, then
 > the waves that ran, with their times. A night never reads as done while something stopped.
 
-**Clarifications:** Assumed: the report is a Markdown file outside the repository, beside the night's state file, and is also written to the script's log; it is never committed. Assumed: "how to test" and the merge command of a ready feature come from its review brief `reviews/<feature>.md` on the tracking branch, which `wave-run` already writes.
+**Clarifications:** The report is a Markdown file on the NAS, which the user opens from their PC in the morning: the script writes it into a report folder named in its config (on the Pi, a folder on the NAS outside the repository), one file per night, and also into its log; it is never committed (user's answer, 2026-12-05). The script itself writes this folder; the night `claude` session is still denied writes outside the repository and its worktrees folder (P5). Assumed: "how to test" and the merge command of a ready feature come from its review brief `reviews/<feature>.md` on the tracking branch, which `wave-run` already writes.
 
 **Where:** the script and its state file (P5); `status_check.py` outcome mode (P2) and parked features (P3); `reviews/<feature>.md` on the tracking branch (`skills/wave-plan/templates.md`, "review brief"); `skills/wave-plan/layout.md` "Feature review" :219 (review block format, at v2.12.0) · **Reuse:** the removed `scripts/wavedriver/report.py` and `scripts/tests/test_report.py` at `abfd0a5^` (a morning report from call records and git state)
 
@@ -278,7 +278,8 @@ last.
 - The night session may write the repository and `../<repo-folder>.worktrees/`; everything else is denied (P5).
 - `status_check.py` gains a machine-readable outcome in a line format for the script (P2), and the
   `earlier-wave-open` check with the parked-feature rule (P3).
-- The morning report is a file outside the repository, beside the night's state file, never committed (P6).
+- The morning report is a file in a report folder from the script's config, on the NAS so the user reads it from
+  their PC; never committed (P6, user's answer, 2026-12-05).
 
 ## Open questions
 
