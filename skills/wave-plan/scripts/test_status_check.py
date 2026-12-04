@@ -1,6 +1,7 @@
 """Run with python <wave skills folder>/wave-plan/scripts/test_status_check.py."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -330,6 +331,216 @@ class NightStatusTest(unittest.TestCase):
         for args in (("--gate", "9"), ("--park", "F1"), ("--outcome", "--gate", "2"), ("--base", "HEAD")):
             with self.subTest(args=args):
                 self.assertEqual((2, []), self.run_night(*args))
+
+
+REPLAN_README = """# Replan plan
+
+- Plan: `plans/x/plan-2/` · slug: `replan-test`
+- Re-plans: none
+
+## Features
+
+| ID | Slug | Title | Status | Waiting for | Merged |
+|---|---|---|---|---|---|
+| F1 | `one` | One | 🔄 | wave 2 | |
+| F2 | `two` | Two | ⚠️ blocked I1 | I1 | |
+
+## Waves
+
+| Wave | File | Tasks | Status |
+|---|---|---|---|
+| 1 | `waves/w01.md` | A, B | ⚠️ I1 |
+| 2 | `waves/w02.md` | C, D | ⬜ |
+
+## Tasks
+
+| ID | Slug | Feature | Wave | Complexity | Status |
+|---|---|---|---|---|---|
+| A | `a` | F1 | 1 | low | ✅ |
+| B | `b` | F2 | 1 | medium | ⚠️ I1 |
+| C | `c` | F1 | 2 | low | ⬜ |
+| D | `d` | F2 | 2 | low | ⬜ |
+
+## Assumptions
+
+- none
+"""
+
+
+@unittest.skipUnless(shutil.which("git"), "git is required")
+class ReplanTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.repo = Path(temp.name)
+        self.folder = self.repo / "plans/x/plan-2"
+        self.git("-c", "init.defaultBranch=main", "init", "-q")
+
+        files = {
+            "README.md": REPLAN_README,
+            "problems.md": (
+                "# Open problems\nNext ID: I3\n\n"
+                "- **[I1 · wave 1 / task B / feature F2] red** — status: open\n"
+                "- **[I2 · wave 1 / task A / feature F1] slow** — status: open\n"
+            ),
+            "waves/w01.md": "# Wave 1\n",
+            "waves/w02.md": "# Wave 2\n",
+            "solutions/P1-x.md": "# P1\n",
+            "solutions/lite.md": "# Lite solutions\n\n## P2. y\n",
+        }
+        for path, content in files.items():
+            self.write(path, content)
+        self.commit("base")
+
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.repo, check=True, capture_output=True)
+
+    def commit(self, message):
+        self.git("add", "-A")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", message)
+
+    def write(self, path, content):
+        file = self.folder / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(content.encode("utf-8"))
+
+    def replace(self, path, before, after):
+        text = (self.folder / path).read_text(encoding="utf-8")
+        self.assertIn(before, text)
+        self.write(path, text.replace(before, after, 1))
+
+    def readme(self, before, after):
+        self.replace("README.md", before, after)
+
+    def task_rows(self, rows):
+        self.readme("\n## Assumptions", rows + "\n\n## Assumptions")
+
+    def good_replan(self):
+        self.readme("blocked I1 | I1 |", "blocked I1 | wave 3 |")
+        self.readme("| medium | ⚠️ I1 |", "| medium | ⚠️ I1 → X |")
+        self.readme("| F2 | 2 | low | ⬜ |", "| F2 | 2 | low | ➖ superseded by Y |")
+        self.readme("\n## Tasks", (
+            "| 3 | `waves/w03.md` | X | ⬜ |\n"
+            "| 4 | `waves/w04.md` | Y | ⬜ |\n\n## Tasks"
+        ))
+        self.task_rows("| X | `fix-b` | F2 | 3 | medium | ⬜ |\n"
+                       "| Y | `d` | F2 | 4 | low | ⬜ |")
+        self.readme("- none", "- none\n- The fix keeps the original scope.")
+        self.replace("problems.md", "status: open", "status: → task X (wave 3)")
+        self.write("waves/w03.md", "# Wave 3\n")
+        self.write("waves/w04.md", "# Wave 4\n")
+        self.write("solutions/P3-fix.md", "# P3\n")
+        self.write("history.md", "# History\n")
+        self.replace("solutions/lite.md", "## P2. y\n", "## P2. y\n\n## P4. z\n")
+
+    def run_replan(self, *args):
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), str(self.folder), "--replan", *args],
+            env={**os.environ, "PYTHONUTF8": "1"}, capture_output=True, encoding="utf-8",
+        )
+
+    def check_replan(self, violation=None, base="HEAD", options=()):
+        result = self.run_replan("F2", "--base", base, *options)
+        self.assertEqual("", result.stderr)
+        self.assertEqual(1 if violation else 0, result.returncode)
+        self.assertEqual([violation] if violation else [], result.stdout.splitlines())
+
+    def test_clean(self):
+        self.good_replan()
+        self.check_replan()
+        self.commit("replan")
+        self.check_replan(base="HEAD~1")
+
+    def test_other_feature_row(self):
+        self.good_replan()
+        self.readme("One | 🔄 | wave 2 |", "One | 🔄 | wave 3 |")
+        self.check_replan("replan-other-feature: feature F1 row changed")
+
+    def test_other_task_status(self):
+        self.good_replan()
+        self.readme("`c` | F1 | 2 | low | ⬜", "`c` | F1 | 2 | low | ➖ dropped")
+        self.check_replan("replan-other-feature: task C changed")
+
+    def test_new_other_task(self):
+        self.good_replan()
+        self.task_rows("| Z | `z` | F1 | 3 | low | ⬜ |")
+        self.check_replan("replan-other-feature: new task Z of F1")
+
+    def test_other_entry(self):
+        self.good_replan()
+        self.replace("problems.md", "slow** — status: open", "slow** — status: won't fix: slow is fine")
+        self.check_replan("replan-other-feature: entry I2 changed")
+
+    def test_own_task_slug(self):
+        self.good_replan()
+        self.readme("`b`", "`b2`")
+        self.check_replan("replan-feature: task B changed in Slug")
+
+    def test_new_task_in_old_wave(self):
+        self.good_replan()
+        self.readme("`fix-b` | F2 | 3", "`fix-b` | F2 | 2")
+        self.check_replan("replan-feature: new task X is in wave 2, which is not after the last wave 2")
+
+    def test_task_limit(self):
+        self.good_replan()
+        self.task_rows("\n".join(f"| X{i} | `fix-{i}` | F2 | 3 | medium | ⬜ |"
+                                 for i in range(2, 5)))
+        self.check_replan("replan-task-count: F2 adds 4 tasks (5 new, 1 moved), limit 3")
+        self.check_replan(options=("--max-tasks", "4"))
+
+    def test_old_wave_file(self):
+        self.good_replan()
+        self.replace("waves/w02.md", "# Wave 2\n", "# Wave 2\n\nAdded.\n")
+        self.check_replan("replan-wave: waves/w02.md changed")
+
+    def test_old_wave_row(self):
+        self.good_replan()
+        self.readme("C, D | ⬜", "C, D | ➖ dropped (tasks → wave 4)")
+        self.check_replan()
+        self.readme("C, D | ➖ dropped (tasks → wave 4)", "C, D | ✅")
+        self.check_replan("replan-wave: wave 2 status changed to ✅")
+        self.readme("C, D | ✅", "C | ⬜")
+        self.check_replan("replan-wave: wave 2 row changed")
+
+    def test_new_wave_number(self):
+        self.good_replan()
+        self.readme("\n## Tasks", "| 1a | `waves/w01a.md` | X | ⬜ |\n\n## Tasks")
+        self.check_replan("replan-wave: new wave 1a is not after the last wave 2")
+
+    def test_other_solution(self):
+        self.good_replan()
+        self.write("solutions/P1-x.md", "# Changed\n")
+        self.check_replan("replan-file: solutions/P1-x.md changed")
+
+    def test_lite_solution_rewritten(self):
+        self.good_replan()
+        self.replace("solutions/lite.md", "## P2. y\n", "## P2. y2\n")
+        self.check_replan("replan-file: solutions/lite.md changed before its end")
+
+    def test_new_other_file(self):
+        self.good_replan()
+        self.write("reviews/F2-two.md", "# Review\n")
+        self.check_replan("replan-file: new file reviews/F2-two.md")
+
+    def test_invalid_arguments(self):
+        self.good_replan()
+        cases = (
+            (("F9", "--base", "HEAD"), "status_check.py: F9 is not in the plan at HEAD"),
+            (("F2", "--base", "nosuchrev"), "status_check.py: cannot read the plan folder at nosuchrev"),
+            (("F2",), "--replan requires --base"),
+        )
+        for args, error in cases:
+            with self.subTest(args=args):
+                result = self.run_replan(*args)
+                self.assertEqual(2, result.returncode)
+                self.assertEqual("", result.stdout)
+                self.assertIn(error, result.stderr)
+
+    def test_crlf_readme(self):
+        self.write("README.md", REPLAN_README.replace("\n", "\r\n"))
+        self.check_replan()
+
 
 
 if __name__ == "__main__":

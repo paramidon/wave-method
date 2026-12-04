@@ -7,6 +7,7 @@
 """
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -312,9 +313,194 @@ def gate(folder, parsed, entries, number, park):
     return 0
 
 
+def entry_blocks(lines):
+    starts = [(i, match[1]) for i, line in enumerate(lines)
+              if (match := ENTRY.match(line))]
+    ends = [start for start, _ in starts[1:]] + [len(lines)]
+    return {entry: "\n".join(lines[start:end]).rstrip()
+            for (start, entry), end in zip(starts, ends)}
+
+
+def replan_git(folder, *args):
+    return subprocess.run(["git", "-C", str(folder), *args], check=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
+
+
+def replan_base_files(folder, base):
+    paths = replan_git(folder, "ls-tree", "-rz", "--name-only", base, "--", ".")
+    if not paths:
+        raise ValueError("empty plan folder")
+    return {path: replan_git(folder, "show", f"{base}:./{path}").decode("utf-8").replace("\r\n", "\n")
+            for path in paths.decode("utf-8").rstrip("\0").split("\0")}
+
+
 def replan(folder, feature, base, max_tasks):
-    print("status_check.py: --replan is not implemented yet", file=sys.stderr)
-    return 2
+    try:
+        old_files = replan_base_files(folder, base)
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        print(f"status_check.py: cannot read the plan folder at {base}", file=sys.stderr)
+        return 2
+
+    def parse(files):
+        return tables(files.get("README.md", "").splitlines(), lambda *args: None)
+
+    try:
+        old = parse(old_files)
+        files = {path.relative_to(folder).as_posix(): path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+                 for path in folder.rglob("*") if path.is_file()}
+        current = parse(files)
+    except (OSError, ValueError) as error:
+        print(f"status_check.py: {error}", file=sys.stderr)
+        return 2
+
+    def rows(plan, table, key="ID"):
+        return {row[key]: row for _, row in plan[table]}
+
+    def wave_number(cell):
+        try:
+            return int(cell)
+        except ValueError:
+            return None
+
+    def is_new_wave(cell):
+        number = wave_number(cell)
+        return number is not None and number > last
+
+    old_features = rows(old, "Features")
+    if feature not in old_features:
+        print(f"status_check.py: {feature} is not in the plan at {base}", file=sys.stderr)
+        return 2
+
+    features = rows(current, "Features")
+    old_tasks = rows(old, "Tasks")
+    tasks = rows(current, "Tasks")
+    old_waves = rows(old, "Waves", "Wave")
+    waves = rows(current, "Waves", "Wave")
+    last = max((number for cell in old_waves if (number := wave_number(cell)) is not None), default=0)
+    violations = []
+    other = "replan-other-feature"
+    own = "replan-feature"
+
+    def report(rule, detail):
+        violations.append(f"{rule}: {detail}")
+
+    def changed_columns(before, after):
+        return [column for column in dict.fromkeys((*before, *after))
+                if column != "Status" and before.get(column) != after.get(column)]
+
+    for name, row in old_features.items():
+        if name != feature:
+            if name not in features:
+                report(other, f"feature {name} row removed")
+            elif row != features[name]:
+                report(other, f"feature {name} row changed")
+    for name in features:
+        if name not in old_features:
+            report(other, f"new feature {name}")
+    if feature not in features:
+        report(own, f"feature {feature} row removed")
+
+    for name, row in old_tasks.items():
+        if row.get("Feature") != feature:
+            if name not in tasks:
+                report(other, f"task {name} removed")
+            elif row != tasks[name]:
+                report(other, f"task {name} changed")
+    moved = 0
+    for name, row in old_tasks.items():
+        if row.get("Feature") != feature:
+            continue
+        if name not in tasks:
+            report(own, f"task {name} removed")
+            continue
+        columns = changed_columns(row, tasks[name])
+        if columns:
+            report(own, f"task {name} changed in {columns[0]}")
+        if mark(row["Status"]) in ("⬜", "⏸") and mark(tasks[name]["Status"]) == "➖":
+            moved += 1
+
+    new_tasks = {name: row for name, row in tasks.items() if name not in old_tasks}
+    for name, row in new_tasks.items():
+        owner = row.get("Feature", "")
+        if owner != feature:
+            report(other, f"new task {name} of {owner}")
+    new = 0
+    for name, row in new_tasks.items():
+        if row.get("Feature") != feature:
+            continue
+        new += 1
+        number = row.get("Wave", "")
+        if not is_new_wave(number):
+            report(own, f"new task {name} is in wave {number}, which is not after the last wave {last}")
+    if new - moved > max_tasks:
+        report("replan-task-count", f"{feature} adds {new - moved} tasks ({new} new, {moved} moved), limit {max_tasks}")
+
+    wave_rule = "replan-wave"
+    for number, row in old_waves.items():
+        if number not in waves:
+            report(wave_rule, f"wave {number} row removed")
+        elif changed_columns(row, waves[number]):
+            report(wave_rule, f"wave {number} row changed")
+        elif row["Status"] != (status := waves[number]["Status"]) and mark(status) != "➖":
+            report(wave_rule, f"wave {number} status changed to {status}")
+    for number in waves:
+        if number not in old_waves and not is_new_wave(number):
+            report(wave_rule, f"new wave {number} is not after the last wave {last}")
+
+    def check_file(path, rule):
+        if path not in files:
+            report(rule, f"{path} removed")
+        elif old_files[path] != files[path]:
+            report(rule, f"{path} changed")
+
+    for path in sorted(old_files):
+        if path.startswith("waves/"):
+            check_file(path, wave_rule)
+    wave_file = re.compile(r"waves/w([0-9]+)\.md")
+    new_files = sorted(files.keys() - old_files.keys())
+    for path in new_files:
+        match = wave_file.fullmatch(path)
+        if match and int(match[1]) <= last:
+            report(wave_rule, f"new {path} is not after the last wave {last}")
+
+    file_rule = "replan-file"
+    lite = "solutions/lite.md"
+    if lite in old_files:
+        if lite not in files:
+            report(file_rule, f"{lite} removed")
+        elif not files[lite].startswith(old_files[lite]):
+            report(file_rule, f"{lite} changed before its end")
+    for path in sorted(old_files):
+        if path not in ("README.md", "problems.md", "history.md", lite) and not path.startswith("waves/"):
+            check_file(path, file_rule)
+    for path in new_files:
+        if (path not in ("history.md", "problems.md") and not wave_file.fullmatch(path)
+                and not (path.startswith("solutions/") and path.endswith(".md"))):
+            report(file_rule, f"new file {path}")
+
+    def problem_entries(side, plan):
+        lines = side.get("problems.md", "").splitlines()
+        blocks = entry_blocks([line for line in lines if not re.fullmatch(r"Next ID:\s*I\d+\s*", line)])
+        owners = task_features(plan)
+        affected = {name for name, (_, _, items, _) in problems(lines).items()
+                    if feature in entry_features(items, owners)}
+        return blocks, affected
+
+    old_entries, old_affected = problem_entries(old_files, old)
+    entries, affected = problem_entries(files, current)
+    for name, block in old_entries.items():
+        if name not in old_affected:
+            if name not in entries:
+                report(other, f"entry {name} removed")
+            elif block != entries[name]:
+                report(other, f"entry {name} changed")
+    for name in entries:
+        if name not in old_entries and name not in affected:
+            report(other, f"new entry {name}")
+
+    for violation in violations:
+        print(violation)
+    return 1 if violations else 0
 
 
 def main():
