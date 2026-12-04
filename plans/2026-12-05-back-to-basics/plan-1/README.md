@@ -9,7 +9,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `back-to-four-skills` | Skills back at v2.12.0 with eleven kept fixes; triage and planning cut vertical slices | P1, P7 | A (1), B (1), C (1), D (1), E (2), F (2) | acceptance tests 1–8 of `solutions/P1-rollback-to-v2-12.md` (test 5 then lists 17 paths, with `skills/wave-plan/SKILL.md`) and 1–4 of `solutions/P7-slice-first-cutting.md` hold; check command green | 👀 review | review | `feat/back-to-basics-p1/F1-back-to-four-skills` | |
+| F1 | `back-to-four-skills` | Skills back at v2.12.0 with eleven kept fixes; triage and planning cut vertical slices | P1, P7 | A (1), B (1), C (1), D (1), E (2), F (2) | acceptance tests 1–8 of `solutions/P1-rollback-to-v2-12.md` (test 5 then lists 17 paths, with `skills/wave-plan/SKILL.md`) and 1–4 of `solutions/P7-slice-first-cutting.md` hold; check command green | ✅ merged | | `feat/back-to-basics-p1/F1-back-to-four-skills` | 052c933 |
 
 Merged: short hash of the merge commit into the main branch.
 
