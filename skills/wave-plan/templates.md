@@ -7,7 +7,7 @@
 
 - Plan: `plans/<…>/` · slug: `<slug>` · tracking branch: `plan/<slug>` · created <date> · base: <git short hash> · planned <YYYY-MM-DD HH:MM> – <YYYY-MM-DD HH:MM>
 - Index: `plans/<date>-<topic>/index.md` part <K> (omit when planned from a raw list)
-- Re-plans: none (later one sub-item each: `<date> at <hash>, <start HH:MM> – <end HH:MM>: <what>`; details in `history.md`)
+- Re-plans: none (later one sub-item each: `<date> at <hash>, <start HH:MM> – <end HH:MM>: <what>`, ending with `· unattended F<k>` for an unattended re-plan; details in `history.md`)
 - Models: (omit unless this plan names concrete models; tiers and rules: `layout.md`, "Model tiers")
 
 ## Features
@@ -52,6 +52,7 @@ main branch with each feature merge.
 ## Assumptions
 
 - …
+- Assumed (unattended, not asked) · F<k>: <question> → <chosen reading>; not chosen: <other reading> (unattended re-plan only: `wave-plan`, "Unattended re-plan")
 ````
 
 ### `solutions/P<n>-<slug>.md`
