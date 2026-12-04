@@ -83,11 +83,11 @@ Started: <YYYY-MM-DD HH:MM> · Finished: <YYYY-MM-DD HH:MM> (<duration>)
 | Tasks of wave N | always | one row per task of this wave; `Done` is the task's `Done:` line in one line, or the reason it is ⚠️, ❌ or waiting |
 | Features | always | one row per feature of the plan, from README "Features"; `Tasks` is `<done>/<total>` followed by the IDs of the tasks still missing; `Branch` is `feat/<plan>/<feature>`, for a `👀 review` feature the branch to review |
 | Merges and checks | always | task merges with their conflicts, then the check result of every feature worktree touched (what passed, what failed) |
-| Problems | always | new entries of `problems.md` (the essence of each), entries this wave closed and the statuses that changed; `none` when there is nothing |
+| Problems | always | new entries of `problems.md` (the essence of each), entries this wave closed and the statuses that changed; the features this run parked (`F<k> ⏸ morning — I<n>`); `none` when there is nothing |
 | Check by hand | a feature that is not `👀 review` has something tests do not cover (UI, visuals) | one line per check, in its feature worktree |
 | Ready for review | a feature is `👀 review` | the review block of `layout.md`, "Feature review", for every `👀 review` feature (this wave's and earlier ones), from its `reviews/<feature>.md`, without the `Merge:` line; nothing else about a ready feature (no task list, check result, test counts, commits or diff statistics). When two ready features change the same paths (`git diff --name-only <main>...<branch>` of each), add one line naming the paths: the second merge brings the first one in from `<main>` and may need conflict resolution. |
 | Next | always | the next command from the table below, for a fresh session, in both forms (`layout.md`, "Commands") |
-| Merge question | a feature is `👀 review` | one line per `👀 review` feature, as in the template (`SKILL.md` step 10) |
+| Merge question | a feature is `👀 review`, and the run is not unattended | one line per `👀 review` feature, as in the template (`SKILL.md` step 10) |
 | Times | always | the last line (`layout.md`, "Run times") |
 
 **The next command:**

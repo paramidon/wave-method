@@ -1,6 +1,6 @@
 ---
 name: wave-run
-description: Third stage of the wave-triage → wave-plan → wave-run pipeline. Execute one wave of a plan folder written by wave-plan — run the tasks as subagents (in parallel where the environment allows; a task worktree only for concurrent tasks of one feature), merge each task branch into its feature branch, resolve conflicts, run the tests, record task, wave and feature status plus found problems on the plan's tracking branch, keep earlier statuses current when problems close, offer each feature whose tasks (possibly spread over several waves) are all done for the user's review on its own branch, merge it into the main branch only when the user approves that feature (in the same session, or later with "/wave-run <plan> merge <F-ID>"), and archive the plan when it is finished. Uses a run lock and stop codes. Waves of different plans may run at the same time. Use when the user says "/wave-run <plan> <N>", "запусти волну N", "/wave-run <plan> merge F1", "смержи фичу", or asks to run the next wave of a plan in plans/ or to merge a reviewed feature. Recommended model: medium complexity (Sonnet 5.5 / GPT-6.1 SOL) — the coordinator only dispatches, merges, checks and records; but a wave with high tasks needs access to a high-complexity model for its tasks.
+description: Third stage of the wave-triage → wave-plan → wave-run pipeline. Execute one wave of a plan folder written by wave-plan — run the tasks as subagents (in parallel where the environment allows; a task worktree only for concurrent tasks of one feature), merge each task branch into its feature branch, resolve conflicts, run the tests, record task, wave and feature status plus found problems on the plan's tracking branch, keep earlier statuses current when problems close, offer each feature whose tasks (possibly spread over several waves) are all done for the user's review on its own branch, merge it into the main branch only when the user approves that feature (in the same session, or later with "/wave-run <plan> merge <F-ID>"), and archive the plan when it is finished. Uses a run lock and stop codes. Waves of different plans may run at the same time. An unattended form ("/wave-run <plan> <N> unattended [park <F-IDs>]") serves a script that runs waves at night; it never asks, never merges and records every stop in git. Use when the user says "/wave-run <plan> <N>", "запусти волну N", "/wave-run <plan> merge F1", "смержи фичу", or asks to run the next wave of a plan in plans/ or to merge a reviewed feature. Recommended model: medium complexity (Sonnet 5.5 / GPT-6.1 SOL) — the coordinator only dispatches, merges, checks and records; but a wave with high tasks needs access to a high-complexity model for its tasks.
 ---
 
 # wave-run — execute one wave of a plan
@@ -22,13 +22,16 @@ tiers, branch and worktree names, status rules, "Running waves", the problem-log
 rules, "Main readiness", "Feature review" and "Archive". It is the single source of truth; this skill does not
 repeat it.
 
-Arguments: the plan folder and the wave number. Without a number, take the first wave with status ⬜ or ❌; if
-there is none but a feature is `👀 review`, offer the ready features for review (see `wave-run/merge.md`).
-Without a folder, take the most recent plan folder in `plans/` (not under `archive/`) that has unfinished waves
-or a `👀 review` feature, and name it to the user. Task-mode forms:
+Arguments: the plan folder and the wave number. Without a number, take the wave on the `next` line of
+`status_check.py <plan folder> --outcome` (the first wave with status ⬜ or ❌ that has a task to run, `layout.md`,
+"Unattended runs"); if there is none but a feature is `👀 review`, offer the ready features for review (see
+`wave-run/merge.md`). Without a folder, take the most recent plan folder in `plans/` (not under `archive/`) that has
+unfinished waves or a `👀 review` feature, and name it to the user. Task-mode forms:
 `/wave-run <plan folder> <N> task <ID>` · `$wave-run <plan folder> <N> task <ID>`. Merge form (the user approves
 the named features after review): `/wave-run <plan folder> merge <F-IDs>` · `$wave-run <plan folder> merge <F-IDs>`
-(see `wave-run/merge.md`).
+(see `wave-run/merge.md`). Unattended form, for a script that runs waves at night:
+`/wave-run <plan folder> <N> unattended [park <F-IDs>]` · `$wave-run <plan folder> <N> unattended [park <F-IDs>]`
+(see "Unattended form").
 
 The coordinator does not write task code itself (except merge-conflict resolution) and does not change the
 plan's solutions.
@@ -40,6 +43,8 @@ plan's solutions.
   holds only its own feature, so it is the branch the user reviews (`layout.md`, "Feature review").
 - A feature whose tasks are all ✅ or ➖ and whose full check is green becomes `👀 review` and waits for the user's
   review. It reaches `<main>` only when the user approves that feature (step 10, `wave-run/merge.md`).
+- A `⏸ parked` feature (`layout.md`, "Parked features") is set aside for the night by the unattended form: its ⏸
+  tasks are never launched and its open entries raise no stop until a re-plan clears it.
 - Statuses and problem entries live on the **tracking branch** `plan/<plan>`; task and feature branches never edit
   `plans/`. The tracking branch is merged into `<main>` once per run that merges a feature.
 
@@ -58,6 +63,8 @@ plan's solutions.
 - **Every final report follows the template of `wave-run/report.md`**, read right before writing it. The
   environment's default answer style never shortens it.
 - Never push.
+- **The unattended form never asks the user anything**, never merges anything into the main branch and never
+  archives (see "Unattended form").
 
 ## Environment capabilities
 
@@ -91,24 +98,24 @@ Every stop prints `Stop <code>: <one line> — next: <command or action>` as the
 A stop after the wave started is also the last line of the wave file's "Execution" and is committed with
 `Plan <plan>: wave <N> stopped`. A stop before the wave started writes nothing, except `plan-defect`: its entry is
 appended to `problems.md` on the tracking branch (tracking worktree as in step 2) and committed as
-`Plan <plan>: plan defect I<n>`; the wave stays ⬜.
+`Plan <plan>: plan defect I<n>`; the wave stays ⬜. In the unattended form every stop except `wave-running` is recorded, also one before the wave started (see "Unattended form").
 
 | Code | When | Next |
 |---|---|---|
 | `wave-running` | a wave of this plan is 🔄, unless it is this wave waiting for task mode | wait for it, or the user releases the lock |
-| `earlier-wave-open` | an earlier wave is ⬜, 🔄 or ❌ | run or re-plan that wave |
+| `earlier-wave-open` | the gate (step 1) finds an earlier wave that is not ✅, ⚠️ or ➖ and holds a task that is not ✅, ⚠️ or ➖ outside the parked features | run or re-plan that wave |
 | `feature-unmerged` | the wave file's `Depends on:` names `F<k> merged` and F<k> is not `✅ merged` | review F<k> (`layout.md`, "Feature review"), then `/wave-run <plan folder> merge F<k>`<br>`$wave-run <plan folder> merge F<k>` |
 | `leftover-branches` | task branches or worktrees of this wave exist | the user: continue from them, delete them, or stop |
-| `open-problems` | open entries concern this wave and the user said stop | `/wave-plan <plan folder>`<br>`$wave-plan <plan folder>` |
+| `open-problems` | open entries concern this wave and the user said stop; unattended: an entry with `status: open` concerns a feature of this wave that is not parked | `/wave-plan <plan folder>`<br>`$wave-plan <plan folder>` |
 | `plan-defect` | the wave file lacks something the wave needs | `/wave-plan <plan folder>`<br>`$wave-plan <plan folder>` |
 | `tier-missing` | no model of a task's tier exists in this environment | re-slice, or run from an environment that has it |
 | `tier-mismatch` | a task-mode session runs a model below the task's tier, or cannot tell its model (`layout.md`, "Tier gate") | run the task again in a fresh session with a model of its tier |
-| `capability-missing` | a needed capability is missing and task mode cannot help | see "Environment capabilities" |
+| `capability-missing` | a needed capability is missing and task mode cannot help; unattended: a task needs task mode | see "Environment capabilities" |
 | `red-before-wave` | a feature check is red after merging `<main>` in, before the wave | the user decides: fix or re-plan |
 | `red-after-merge` | a task stays red after 2 attempts | `/wave-plan <plan folder>`<br>`$wave-plan <plan folder>` (the task is ⚠️) |
 | `design-conflict` | a merge conflict would change a plan solution | the user decides |
 | `not-ready` | the merge form names a feature that is not `👀 review` and not merged by the user | `/wave-status <plan folder>`<br>`$wave-status <plan folder>` |
-| `nothing-to-run` | no wave is ⬜ or ❌ and no feature is `👀 review` | `/wave-status <plan folder>`<br>`$wave-status <plan folder>` |
+| `nothing-to-run` | no wave is ⬜ or ❌ and no feature is `👀 review`; or the gate finds no task to run in the named wave | `/wave-status <plan folder>`<br>`$wave-status <plan folder>` |
 
 `main-dirty` is not a stop: the approved feature keeps `👀 review` with `Waiting for: main-dirty`; the report gives
 the reason, and `/wave-run <plan folder> merge <F-ID>` · `$wave-run <plan folder> merge <F-ID>` merges it once the
@@ -122,6 +129,45 @@ same subagent, or its replacement ("Environment capabilities", row "continuing a
 branch (a direct task: on the feature branch); merge a task branch again, then repeat the check that failed. A red
 check gets at most 2 attempts per task; then the task is ⚠️ with a problem entry, and if no other task can
 continue, stop `red-after-merge`.
+
+## Unattended form
+
+`/wave-run <plan folder> <N> unattended [park <F-IDs>]` · `$wave-run <plan folder> <N> unattended [park <F-IDs>]`
+runs wave N for a script that drives waves at night, one fresh session per wave (`layout.md`, "Unattended runs").
+`park` takes feature IDs separated by commas or spaces. The run follows every step as written, except at the points
+below. It never asks anything, never merges anything into the main branch, never archives and never pushes. The
+script reads the outcome from git with `status_check.py --outcome`, not from the report.
+
+| Point | Unattended answer |
+|---|---|
+| step 1, the gate prints `open-problems` (an entry with `status: open` of a feature of this wave that is not parked) | stop `open-problems`; entries `→ task …` and entries of parked features never stop the wave |
+| step 1, task branches or worktrees of this wave exist | neither reuse nor delete them: stop `leftover-branches` |
+| step 1, a task needs task mode (no subagent of its tier, or a tool of its `Needs`) | stop `capability-missing`, naming the task |
+| step 2 | the "wave N started" commit also records `park` ("Parking" below) and the merges step 1 found |
+| step 3, a feature check is red before the wave | a new entry `[I<n> · wave <N> / feature F<k>] check red before the wave: <failing tests>`, `status: open`; the feature's tasks of this wave are skipped; no stop |
+| step 5, an out-of-scope edit or unusable direct work | the entry of step 5; the task is not merged: a task branch stays unmerged with its worktree, a direct task is undone with `git revert --no-edit H..HEAD`; the task is ⚠️ and its dependants are skipped; no question |
+| step 6, a conflict that would change a plan solution | `git merge --abort` in the feature worktree; a new entry naming the solution file and both tasks; the task is ⚠️, its branch and worktree kept, and its dependants are skipped; no stop |
+| fix loop, a task still red after 2 attempts | the task is ⚠️ with its entry and its dependants are skipped; no stop `red-after-merge` |
+| step 8 | no merge of the tracking branch into the main branch, no archive |
+| steps 9 and 10 | the report has no merge question; a `👀 review` feature keeps `Waiting for: review` |
+
+Every stop of this form is recorded in git, also one before the wave started: the wave file's Execution ends with
+`Finished <YYYY-MM-DD HH:MM>.` and the stop line, committed on the tracking branch as `Plan <plan>: wave <N> stopped`
+(tracking worktree as in step 2). A wave that had not started stays ⬜. Only `wave-running` writes nothing: another
+run holds the lock.
+
+**Skipped task.** It is not launched and gets no worktree. README "Tasks": `⚠️ I<n> (skipped)`, naming the entry that
+blocks it. A dependant is a task whose `After` names the skipped or failed task, directly or through another
+dependant; it names the entry of the task it waits for. The wave is ⚠️ with those entries; a re-plan reschedules
+skipped tasks.
+
+**Parking.** For each feature that `park` names: when it has a task that is not ✅, ➖ or ⏸, it becomes `⏸ parked`
+with `Waiting for: morning — <IDs of its entries that are open or → task …>`, and each of its ⬜ tasks, in this wave
+and in every later wave, becomes ⏸. A named feature with no entry of its own first gets one,
+`[I<n> · wave <N> / feature F<k>] parked by the caller without an entry of its own; the caller's report gives the reason`,
+`status: open`. A named feature without such a task keeps its row, and the Execution notes
+`park F<k> ignored: <its status>`. A feature already ⏸ stays ⏸ whether `park` names it or not; only a re-plan
+clears it (`layout.md`, "Parked features").
 
 ## Steps
 
@@ -141,8 +187,13 @@ continue, stop `red-after-merge`.
   the wave file holds everything the wave needs. If something is missing (a prompt, a file list, a dependency),
   that is a defect of the plan — stop `plan-defect` (see "Stops") and do not search other wave
   files, `history.md` or `archive/` for it.
-- All earlier waves of this plan are ✅, ⚠️ or ➖ on the tracking branch. Otherwise stop `earlier-wave-open` and
-  say which one. Waves of the same plan never run in parallel; waves of different plans may.
+- **Gate.** Run `python <wave skills folder>/wave-plan/scripts/status_check.py <plan folder> --gate <N>` (absolute
+  script path, `layout.md`, "Skill paths"; in the tracking worktree, or the main checkout when there is none), adding
+  `--park <F-IDs>` in the unattended form. It prints `ok`, or one line `stop<TAB><code><TAB><detail>` per failed
+  check (`layout.md`, "Unattended runs"). `earlier-wave-open` and `nothing-to-run` stop the wave, naming the wave or
+  tasks of the detail; `wave-running`, `feature-unmerged` and `open-problems` are decided by their own bullets of this
+  step. Waves of the same plan never run in parallel; waves of different plans may. Without Python, apply the rules
+  of `layout.md`, "Parked features", by hand.
 - Detect the environment capabilities above and check every task's tier and `Needs`. A task that cannot use
   a subagent uses task mode. If no model of its tier exists in the environment, stop `tier-missing` before
   creating anything. If a needed capability is missing and task mode cannot help, stop `capability-missing`.
@@ -150,7 +201,8 @@ continue, stop `red-after-merge`.
   show them and ask whether to continue from them, delete them, or stop `leftover-branches`. Never reuse them
   silently. A task-mode resume expects its prepared branches and checks them in step 5 instead.
 - Open entries in `problems.md` (if any) that concern this wave's tasks or their features (and are not `→` a task
-  of this wave): show them and ask whether to proceed. If the user declines, stop `open-problems`.
+  of this wave, and not of a parked feature): show them and ask whether to proceed. If the user declines, stop
+  `open-problems`.
 - A feature branch merged into `<main>` (`git branch --merged <main> "feat/<plan>/*"`) whose README row is not
   `✅ merged` (the user merged it, or a run was interrupted): write `✅ merged`, an empty `Waiting for` and the hash
   of the merge (`layout.md`, "Feature review") into the README in the "wave N started" commit.
@@ -162,15 +214,15 @@ continue, stop `red-after-merge`.
 
 - If there is no `plan/<plan>` branch: `git worktree add -b plan/<plan> ../<repo-folder>.worktrees/<plan>-plan <main>`.
 - If the branch exists without a worktree: `git worktree add ../<repo-folder>.worktrees/<plan>-plan plan/<plan>`.
-- In the README set the wave to `🔄 since <YYYY-MM-DD HH:MM>` in "Waves", its tasks to 🔄 in "Tasks", their
+- In the README set the wave to `🔄 since <YYYY-MM-DD HH:MM>` in "Waves", its tasks to 🔄 in "Tasks" (not a ⏸ or ➖ task), their
   features to 🔄 in "Features" (if ⬜), and apply the interrupted-run repair from step 1. The wave file's
   "Execution" gets `Started <YYYY-MM-DD HH:MM>.` (the run's start time from the clock) and `Capabilities: …` in the same commit on the tracking
-  branch: `Plan <plan>: wave <N> started`. A task-mode resume keeps the existing start record.
+  branch: `Plan <plan>: wave <N> started`. In the unattended form the same commit records `park` ("Unattended form", "Parking"). A task-mode resume keeps the existing start record.
 - Do not merge features that are `👀 review` from earlier runs: they wait for the user (step 9 offers them again).
 
 ### 3. Feature worktrees
 
-For each feature that has a task in this wave:
+For each feature that has a task to run in this wave (not ⏸ or ➖):
 
 - No feature branch yet: `git worktree add -b feat/<plan>/<feature> ../<repo-folder>.worktrees/<plan>-<feature-id> <main>`.
 - Branch exists without a worktree: `git worktree add <path> feat/<plan>/<feature>`.
@@ -185,7 +237,7 @@ For each feature that has a task in this wave:
 
 | Rule | What it says |
 |---|---|
-| Launch groups | Group 1 is every task whose `After` is `—`. A task starts when every task in its `After` is in its feature branch and the check command is green. A group launches at once, up to the parallel limit; the rest start as earlier tasks return. Without parallel subagents, its tasks run one after another with the same worktrees and checks. |
+| Launch groups | Group 1 is every task whose `After` is `—`. A task starts when every task in its `After` is in its feature branch and the check command is green. A group launches at once, up to the parallel limit; the rest start as earlier tasks return. Without parallel subagents, its tasks run one after another with the same worktrees and checks. A ⏸ or ➖ task is never launched; in an `After` it counts as met. |
 | Placement | A task runs **direct** (feature worktree, feature branch) unless another task of its feature is in the same group; then each such task gets a task worktree and branch (`layout.md`, "Names"). Direct tasks of different features may share a group. |
 | Task mode | A task that step 1 sent to task mode is prepared in its worktree but not launched (`task-mode.md`). It gets no launch header: `task-mode.md`, "Commit rules", repeats the header's commit rules, so change both together. |
 
@@ -327,7 +379,7 @@ After a task-mode wait, reach this step on resume once the waiting tasks are che
   (`<task-id> (wave <N>) — <Done:>`), and keep its `Try:` line under "How to test" as `- <task-id>: <Try:>` until
   step 7 writes the full brief; create the file from the template with the feature's first ✅ task. A ➖ task gets
   `<task-id> — ➖ <reason>`.
-- README "Waves": ✅ — all tasks ✅ and checks green; ⚠️ — done but with open problems (name them);
+- README "Waves", counting only tasks that are not ⏸ or ➖: ✅ — all tasks ✅ and checks green; ⚠️ — done but with open problems (name them);
   ❌ — a check red or a task not done (the wave must be re-run or re-planned).
 - README "Features":
   - 🔄 in progress — some of its tasks are not ✅/➖ yet (later waves, or ⚠️/❌ now);
@@ -337,8 +389,9 @@ After a task-mode wait, reach this step on resume once the waiting tasks are che
     merge hash into "Merged";
   - ⚠️ blocked — one of its tasks is ⚠️ or ❌, or the user rejected it in review: it is not merged until the
     problem is fixed (re-plan adds fix tasks to the same feature) or the user explicitly says to merge it as is.
+  - ⏸ parked — set by the unattended form ("Unattended form", "Parking"); it stays until a re-plan clears it;
 - Update `Waiting for` of every feature with a task in this wave: `wave <N>` (its next tasks), `I<n>` (an open
-  entry), `review` (ready, waits for the user's review and approval), or `user: <question>`. Empty once merged.
+  entry), `review` (ready, waits for the user's review and approval), `morning — I<n>, …` (parked), or `user: <question>`. Empty once merged.
 - New problems: append entries to `problems.md` with the next IDs (update `Next ID`), in the format of
   `layout.md`; create the file with the first entry.
 - Closed problems: every open entry this wave fixed or verified (its `→ task Y` tasks are now ✅, or a check of
@@ -348,11 +401,11 @@ After a task-mode wait, reach this step on resume once the waiting tasks are che
 - Wave file "Execution": `Finished <YYYY-MM-DD HH:MM>.` from the clock (`layout.md`, "Run times"), feature heads before and after, merge commits, check results, conflicts and how
   they were resolved, anything a later reader needs. Keep it factual and short. A stopped wave ends with its
   `Stop <code>: … — next: …` line as specified in "Stops".
-- Run the **status check** (script, `layout.md`, "Statuses") over the README; fix what it finds. Archive if eligible (`layout.md`, "Archive").
+- Run the **status check** (script, `layout.md`, "Statuses") over the README; fix what it finds. Archive if eligible (`layout.md`, "Archive"), never in the unattended form.
 - Make **one** commit: `Plan <plan>: wave <N> done`, adding `; <feature IDs> ready` when any became ready,
   `; <feature IDs> merged` when step 1 recorded a merge by the user, and `; archived` when archived. A stopped wave
   uses `Plan <plan>: wave <N> stopped`.
-- Only if step 1 recorded a merge, make **one**
+- Only if step 1 recorded a merge, and never in the unattended form, make **one**
   `git -C <main checkout> merge --no-ff plan/<plan> -m "Plan <plan>: status after wave <N>"`.
   The tracking branch only changes `plans/`, so this merge has no code conflicts.
 - Remove the worktrees of features recorded as merged and `git branch -d feat/<plan>/<feature>`. Keep the worktree
@@ -369,6 +422,9 @@ format is part of the user's request: never retell it as prose, drop a section o
 link. Check the report against the template before sending it.
 
 ### 10. Ask about each ready feature
+
+Not in the unattended form: there a `👀 review` feature keeps `Waiting for: review`, and the report has no merge
+question.
 
 Ask once per `👀 review` feature, at the end of the report, with the merge question of `wave-run/report.md`. Then
 wait for the answer. Read `wave-run/merge.md` before acting on it.
