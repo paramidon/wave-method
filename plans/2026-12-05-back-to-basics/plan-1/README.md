@@ -9,7 +9,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `back-to-four-skills` | Skills back at v2.12.0 with eleven kept fixes; triage and planning cut vertical slices | P1, P7 | A (1), B (1), C (1), D (1), E (2), F (2) | acceptance tests 1–8 of `solutions/P1-rollback-to-v2-12.md` (test 5 then lists 17 paths, with `skills/wave-plan/SKILL.md`) and 1–4 of `solutions/P7-slice-first-cutting.md` hold; check command green | ⬜ | wave 1 | | |
+| F1 | `back-to-four-skills` | Skills back at v2.12.0 with eleven kept fixes; triage and planning cut vertical slices | P1, P7 | A (1), B (1), C (1), D (1), E (2), F (2) | acceptance tests 1–8 of `solutions/P1-rollback-to-v2-12.md` (test 5 then lists 17 paths, with `skills/wave-plan/SKILL.md`) and 1–4 of `solutions/P7-slice-first-cutting.md` hold; check command green | ✅ merged | | `feat/back-to-basics-p1/F1-back-to-four-skills` | 052c933 |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -17,19 +17,19 @@ Merged: short hash of the merge commit into the main branch.
 
 | Wave | File | Tasks | Status |
 |---|---|---|---|
-| 1 | `waves/w01.md` | A, B, C, D (after A, B, C) | ⬜ |
-| 2 | `waves/w02.md` | E, F | ⬜ |
+| 1 | `waves/w01.md` | A, B, C, D (after A, B, C) | ✅ (I1 accepted by the user) |
+| 2 | `waves/w02.md` | E, F | ✅ (I2, I3 accepted by the user) |
 
 ## Tasks
 
 | ID | Slug | Feature | Wave | Complexity | Status |
 |---|---|---|---|---|---|
-| A | `wave-run-kept-fixes` | F1 | 1 | medium | ⬜ |
-| B | `plan-layout-status-check` | F1 | 1 | low | ⬜ |
-| C | `other-skills-docs-restore` | F1 | 1 | low | ⬜ |
-| D | `changelog-whole-check` | F1 | 1 | low | ⬜ |
-| E | `triage-slices-night-schedule` | F1 | 2 | low | ⬜ |
-| F | `plan-one-feature-rule` | F1 | 2 | low | ⬜ |
+| A | `wave-run-kept-fixes` | F1 | 1 | medium | ✅ (I1 accepted by the user) |
+| B | `plan-layout-status-check` | F1 | 1 | low | ✅ |
+| C | `other-skills-docs-restore` | F1 | 1 | low | ✅ |
+| D | `changelog-whole-check` | F1 | 1 | low | ✅ |
+| E | `triage-slices-night-schedule` | F1 | 2 | low | ✅ (I2 accepted by the user) |
+| F | `plan-one-feature-rule` | F1 | 2 | low | ✅ (I3 accepted by the user) |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/back-to-basics-p1` and
