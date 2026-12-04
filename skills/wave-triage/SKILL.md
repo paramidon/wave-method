@@ -112,17 +112,33 @@ table.
 A part = one wave-plan run in a fresh session = one plan folder. Every part stays within the
 "Part budget" of `wave-triage/difficulty.md` (points, `high` limits, expected features and tasks).
 
+Cut so that parts do not wait on each other. A part marked "plan after part K is merged" can be planned only after the
+user has reviewed and merged part K, the next day at the earliest, so every such mark costs a day:
+
+- **Dependent work stays together.** A problem that needs another problem's code goes into the same part, never into
+  a later part that waits for a merge, as long as one part can hold both; `wave-plan` then puts them into one feature.
+- **Vertical slices, not layers.** When a group must be split, each piece is a slice the user can try end to end (a
+  command, a screen, a report that works), never a layer (the data model in one part, the code that uses it in the
+  next).
+- **A foundation goes first, on its own.** A problem that two or more other problems of its group need, and that
+  needs none of them, is a foundation. When its group does not fit one part, the foundation gets a small part of its
+  own, placed first, so that one merge unblocks every problem that needs it.
+
 Use this deterministic procedure:
 1. Dependency groups = connected components of confirmed dependencies.
 2. Sort groups: groups containing a `high` problem first (by number of `high`, then points, descending), then
    by points descending.
-3. Fill parts in that order: a group goes into the first part where it fits the part budget of `difficulty.md`;
-   otherwise a new part. A group larger than one part is split at the dependency with the fewest shared files;
-   the later piece is marked **"plan after part K is merged"**. It goes only into a part numbered after part K:
-   the first such part where it fits, otherwise a new part. Its plan must be written against code that
+3. Fill parts in that order: a group goes into the first part where it fits the part budget of `difficulty.md`,
+   otherwise into a new part; a group larger than one part is split first (rule 4).
+4. Split a group larger than one part: (a) its foundations go into a new part, first; a problem that needs nothing
+   but these foundations may join that part while it fits the budget; (b) the rest is cut into vertical slices, at
+   the dependency with the fewest shared files among the cuts that leave every piece testable end to end; (c) only
+   when no such cut exists, at the dependency with the fewest shared files. Every piece after the first is marked
+   **"plan after part K is merged"**, K being the last part whose code it needs. It goes only into a part numbered
+   after part K: the first such part where it fits, otherwise a new part. Its plan must be written against code that
    already contains part K, or its `file:line` references will be stale.
-4. Fill the remaining room of each part with `low` problems that have no dependencies.
-5. Part numbers follow the final order.
+5. Fill the remaining room of each part with `low` problems that have no dependencies.
+6. Part numbers follow the final order.
 
 Give each part a plan slug, unique in `plans/`: `<topic>-p<K>`. Its plan folder will be
 `plans/<date>-<topic>/plan-<K>/`. A problem that alone exceeds the budget: follow the last rule of "Part budget"
@@ -210,6 +226,8 @@ Each `triage/P<n>.md` uses the full problem-record format:
 ### 7. Self-check
 - Every problem is in exactly one part; every part is within budget.
 - Every dependency between parts is either inside one part or marked "after part K is merged".
+- Every split group follows rule 4 of step 5: foundations first, then vertical slices; every "after part K is merged"
+  mark names the last part whose code its piece needs.
 - Every problem has Where, Difficulty, Size, Depends on — enough for wave-plan to start without re-searching.
 - More than 8 problems → every problem has a record file and one overview row; the index has no full records.
 - Every confirmed dependency is in both records and the overview (in the small mode, both inline records).
@@ -226,5 +244,16 @@ Each `triage/P<n>.md` uses the full problem-record format:
   - **the next commands**, one per line in both forms (`layout.md`, "Commands"), each to be run in a
     **fresh session**; say which can be run now (in parallel, in any order) and which only after a given part
     is merged;
+  - **the night schedule**, read from the "Plan when" column: one line `Tonight: part <a>, then part <b>, …` with
+    the parts marked `now` in part order (plan them today; their waves run tonight in that order), then one line
+    `After part <K> is merged: part <M>, …` for each part K that other parts wait for, in the order of K. A part that
+    waits for a merge is planned the next day at the earliest, never at night. For example:
+
+    ```text
+    Tonight: part 1, then part 2
+    After part 1 is merged: part 3
+    After part 3 is merged: part 4
+    ```
+
   - "after a part's plan is written, run its waves with `/wave-run <plan folder> 1` · `$wave-run <plan folder> 1`";
   - last, the `Started: … · Finished: …` line (`layout.md`, "Run times").
