@@ -22,6 +22,16 @@
 | skills | the wave skills under `skills/`, `status_check.py`, examples | P1, P2, P3, P4, P7 |
 | night-driver | a new driver script outside the skills, its tests, the README | P5, P6, P8 |
 
+## Open questions
+
+Asked 2026-12-05, waiting for answers:
+
+- Q1 · P1: all 15 files of `docs/rehearsals/` mention `wave-auto`, autonomous flow or integration branches, `end-to-end-manual.md` included — (a) delete the whole folder; (b) keep `end-to-end-manual.md` and remove the mentions.
+- Q2 · P1: at v2.12.0 a Codex session cannot name its model, so the tier gate stops it on every medium/high task; the v2.13.0 model lookup and exact GPT IDs fixed that — (a) remove them as listed; (b) keep the model lookup and GPT IDs, remove only the permission-profile work.
+- Q3 · P4: how code checks "no new dependency, package, system tool or test engine" — (a) the plan check covers task count, other features and appended waves; dependencies are guarded at run time (permissions deny package managers; after each wave the script checks that the feature branch changes no dependency or CI file); (b) (a) plus a word search of new task prompts for install commands.
+- Q4 · P5: form of the script; a Python overnight driver was removed in `abfd0a5` (`scripts/wave_driver.py`, `scripts/wavedriver/`, tests with `fake_claude.py`, `docs/claude-print-mode.md`) — (a) a new short bash script, outcome from `status_check.py` in a line format, tests in Python with a fake `claude`, pieces borrowed from the removed driver; (b) revive the removed Python driver and cut it down to waves; (c) bash with bash tests.
+- Q5 · P5: where the script lives — (a) a top-level folder of this repository, run from a clone of wave-method on the Pi, passing the clone's skills to `claude`; (b) inside the plugin's `skills/` folder, installed with the skills.
+
 ## Source list (verbatim)
 
 ### Back to basics: a simple night driver instead of wave-auto
