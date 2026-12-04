@@ -18,7 +18,7 @@ Merged: short hash of the merge commit into the main branch.
 | Wave | File | Tasks | Status |
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, B, C | ✅ |
-| 2 | `waves/w02.md` | D, E | ⬜ |
+| 2 | `waves/w02.md` | D, E | 🔄 since 2026-12-05 03:25 |
 
 ## Tasks
 
@@ -27,8 +27,8 @@ Merged: short hash of the merge commit into the main branch.
 | A | `parked-outcome-gate` | F1 | 1 | medium | ✅ |
 | B | `wave-run-unattended-form` | F1 | 1 | low | ✅ |
 | C | `plan-unattended-replan` | F1 | 1 | low | ✅ |
-| D | `replan-limit-check` | F1 | 2 | medium | ⬜ |
-| E | `layout-parked-status` | F1 | 2 | low | ⬜ |
+| D | `replan-limit-check` | F1 | 2 | medium | 🔄 |
+| E | `layout-parked-status` | F1 | 2 | low | 🔄 |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/back-to-basics-p2` and
