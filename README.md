@@ -144,7 +144,8 @@ For more than one plan's worth of work (dozens of issues), start with triage:
 ```
 
 It writes `plans/<date>-<topic>/index.md` with parts sized for one plan each, and prints one command per part, for
-example `/wave-plan plans/<date>-<topic>/index.md part 1`. Parts without dependencies can be planned in parallel.
+example `/wave-plan plans/<date>-<topic>/index.md part 1`. Parts without dependencies can be planned in parallel. The answer ends with a night schedule: the parts you can plan today and run tonight, in order,
+and the parts that wait for a merge until the next day.
 
 ### Example plans
 
