@@ -17,6 +17,8 @@ and no other file carries a version. Changes since the last tag go into a line
   subagents at once; the fixes to example 01; task commits and files without a byte order mark; the check of the
   commit subject `<plan> <feature-id> / <task-id>: `; the task-mode "Commit rules"; `wave-status` takes leftover
   worktrees only from `git worktree list`. A Codex session cannot name its model, so it runs only `low` tasks.
+  `wave-triage` and `wave-plan` cut vertical slices: dependent work stays in one part and one feature, a foundation
+  that several problems need gets its own first part, and the triage answer ends with a night schedule.
 - v2.15.0 (2026-11-29) — Codex with approvals works again without the permission profile (a regression of v2.13.0): `wave-auto`
   no longer stops `git-read-only` before trying; a write the sandbox refuses is run again with escalated permissions,
   and Codex subagents get a `Git writes:` prompt line. `git-read-only` is left for a refused escalation or approval

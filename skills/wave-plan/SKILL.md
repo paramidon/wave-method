@@ -107,18 +107,24 @@ edit and one acceptance check is enough. Every `low` problem is a section `## P<
 ### 4. Features
 - Group the problems into features F1, F2, …: a feature is the smallest set of changes that makes sense in the
   main branch on its own — working, tested, nothing half-wired. Usually one P = one feature; several P go
-  into one feature when one is useless or broken without the other.
+  into one feature when one is useless or broken without the other, or when one needs the other's code (the last
+  rule of this step).
+- **Vertical slices, not layers.** A feature is a slice the user can try end to end: a command that works, a screen
+  that shows real data, a report that is written. Never cut features by layer (the data model in F1, the code that
+  uses it in F2): a layer alone gives the user nothing to try, and the next layer waits for its merge.
 - Each feature has an ID unique in the plan, a slug of 2–4 kebab-case words, a title and its acceptance
   criterion (which acceptance tests prove the whole feature works).
 - Each feature has a line in README "How to try": what the user does by hand to see this feature work and what
   they should see, before → after (`layout.md`, "Feature review", review block). Only the actions specific to the
   feature — never how to build, start or test the project. A feature with nothing visible (a refactoring, CI, a
   library change) names the one command that exercises it and what its output proves.
-- **No hidden dependencies between features.** If a task of F2 needs code of F1, then either all tasks of F1
-  are in waves before that task and the wave file of that task names `F1 merged` in its `Depends on:` line, or
-  F1 and F2 are one feature. F1 reaches the main branch only after the user's review, so `wave-run` stops that
-  wave (`feature-unmerged`) until F1 is merged, then merges the main branch into F2's branch. Never let F2's
-  branch take F1's code any other way: each feature branch holds only its own feature.
+- **No hidden dependencies between features.** If a task of F2 needs code of F1, F1 and F2 are one feature: an
+  `F1 merged` dependency stops the plan until the user has reviewed and merged F1, so a night run waits for the next
+  day. Keep them apart only when the user asks to review F1 on its own; then all tasks of F1 are in waves before that
+  task, the wave file of that task names `F1 merged` in its `Depends on:` line, and README "Assumptions" says that
+  the user asked for it. `wave-run` stops that wave (`feature-unmerged`) until F1 is merged, then merges the main
+  branch into F2's branch. Never let F2's branch take F1's code any other way: each feature branch holds only its own
+  feature.
 
 ### 5. Slice into tasks
 Task = one prompt for one subagent; every task belongs to exactly one feature.
@@ -192,7 +198,10 @@ Apart from the gate line, write prompts without tying them to a specific vendor'
   result; every task has an acceptance test.
 - No empty files: `problems.md` and `history.md` exist only when they have content.
 - No file overlaps inside a wave; dependencies cross waves or use `After`; no hidden cross-feature dependency:
-  every one is `F<k> merged` in the `Depends on:` line of the wave that needs it.
+  features whose code depends on each other are one feature, or the user asked to review one of them first and the
+  wave that needs it names `F<k> merged` in its `Depends on:` line.
+- Every feature is a vertical slice: its "How to try" line is something the user can do by hand, or one command,
+  with only this feature and the features it waits for merged.
 - No single-task waves except an unpairable `high` task; no solo `low`/`medium` task anywhere.
 - Every high task is justified; every `medium` and `high` prompt starts with its gate line, naming its own
   complexity.
