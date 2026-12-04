@@ -165,20 +165,20 @@ are identical; only the first character differs.
 
 | Item | Statuses |
 |---|---|
-| Task | ⬜ not started · 🔄 in progress · ✅ done · ⚠️ open problem · ❌ not done · ➖ superseded by X / dropped |
+| Task | ⬜ not started · 🔄 in progress · ✅ done · ⚠️ open problem · ❌ not done · ➖ superseded by X / dropped · ⏸ parked (its feature is parked) |
 | Wave | ⬜ not started · 🔄 since <date time> · ✅ done · ⚠️ done, open problems · ❌ stopped · ➖ dropped (never ran) |
-| Feature | ⬜ not started · 🔄 in progress · 👀 review · ✅ merged · ⚠️ blocked · ➖ dropped |
+| Feature | ⬜ not started · 🔄 in progress · 👀 review · ✅ merged · ⚠️ blocked · ➖ dropped · ⏸ parked |
 
 A feature is `👀 review` when all its tasks are ✅ or ➖ and its full check is green; it is merged only after the user's review ("Feature review"). 👀 is not ✅: the feature is finished but not in `<main>` yet. A README written by v2.1.0 may still say `✅ ready`; read it as `👀 review`, and the next commit that touches the row writes `👀 review`.
 
-Every feature that is not `✅ merged` or ➖ has a `Waiting for` cell: `wave <N>` (its next tasks), `I<n>` (an open entry), `review` (ready, waits for the user's review and approval), `main-dirty` (approved, the main checkout was not ready for the merge), `user: <question>`. The cell is empty once the feature is merged.
+Every feature that is not `✅ merged` or ➖ has a `Waiting for` cell: `wave <N>` (its next tasks), `I<n>` (an open entry), `review` (ready, waits for the user's review and approval), `main-dirty` (approved, the main checkout was not ready for the merge), `morning — I<n>, …` (parked, waits for a re-plan by day: "Parked features"), `user: <question>`. The cell is empty once the feature is merged.
 
 **A status shows the current outcome, not the history.**
 
 - ⚠️ and ❌ mean "action needed now". Each ⚠️/❌ item names at least one open entry of `problems.md` (`⚠️ I4`), or, for a ❌ wave, says that it must be re-run.
 - When the last open entry concerning an item is closed, the item becomes ✅ with a short note: `✅ (fixed by AB, wave 6)`. A task that will never run because another replaces it is `➖ superseded by AA`; a wave whose tasks all moved elsewhere is `➖ dropped (tasks → wave 7)`. ➖ is final and is not a problem.
 - Whoever closes an entry updates the items it concerns in the same commit: `wave-run` (step 8 of the wave that fixed it, or when the user accepts it), `wave-plan` at a re-plan (an item superseded by new tasks becomes ➖ at once; an item waiting for fix tasks stays ⚠️ with `→ task Y`).
-- **Status check** (run by `wave-run` in step 8 and before archiving, by `wave-plan` before committing): no ⚠️/❌ item without an open entry or a re-run note, and no open entry whose items are all ✅ or ➖. It also reports `merged-fields` for a feature that is ✅ merged without a `Merged` hash or with a `Waiting for`, and for a feature that is not ✅ merged but has a `Merged` hash. History (what failed, how it was fixed) lives in the wave files and `history.md`, never in a red mark. Run it with `python <wave skills folder>/wave-plan/scripts/status_check.py <plan folder>` (absolute script path, see "Skill paths"; in the tracking worktree); fix every printed line. Without Python, check by hand by this rule.
+- **Status check** (run by `wave-run` in step 8 and before archiving, by `wave-plan` before committing): no ⚠️/❌ item without an open entry or a re-run note, and no open entry whose items are all ✅ or ➖. It also reports `merged-fields` for a feature that is ✅ merged without a `Merged` hash or with a `Waiting for`, and for a feature that is not ✅ merged but has a `Merged` hash. It reports `parked-fields` for a ⏸ feature whose `Waiting for` is not `morning — ` followed by at least one open entry, and `parked-task` for a ⏸ task whose feature is not ⏸. History (what failed, how it was fixed) lives in the wave files and `history.md`, never in a red mark. Run it with `python <wave skills folder>/wave-plan/scripts/status_check.py <plan folder>` (absolute script path, see "Skill paths"; in the tracking worktree); fix every printed line. Without Python, check by hand by this rule.
 
 ## Running waves
 A wave is running while its status in README "Waves" is `🔄 since <YYYY-MM-DD HH:MM>` on the tracking branch (`git show plan/<plan>:<plan folder>/README.md`). This mark is the lock: `wave-run` commits it when the wave starts and removes it with the wave's "done" or "stopped" commit.
@@ -186,6 +186,54 @@ A wave is running while its status in README "Waves" is `🔄 since <YYYY-MM-DD 
 - While a wave runs, only its coordinator (and the task sessions it asked for) changes the plan folder, its tracking worktree and its feature and task worktrees: no re-plan, no other wave, no renames, no manual fixes. Reading is fine. Any other skill or agent that wants to change them tells the user and stops.
 - A wave whose Execution ends with `Waiting: task mode <IDs>` is resumed by `/wave-run <plan folder> <N>` · `$wave-run <plan folder> <N>` (`wave-run`, "Environment capabilities").
 - A lock left by a session that is gone is released only by the user's decision.
+
+## Parked features
+
+A feature is `⏸ parked` when a script that runs waves at night has set it aside for the night (`wave-run`,
+"Unattended form", "Parking"): its fix failed again, or its night re-plan broke a limit. It is not a defect of the
+plan: the other features keep running.
+
+- Its row: `⏸ parked`, `Waiting for: morning — I<n>, …`, naming its entries that are open or `→ task …`; they stay
+  open and raise no stop. Its tasks that were ⬜ become ⏸; its other tasks keep their status.
+- `wave-run` never launches a ⏸ task, and a wave's status counts only the tasks that are not ⏸ or ➖. A wave whose
+  unfinished tasks are all ⏸ stays ⬜.
+- An earlier wave that is not ✅, ⚠️ or ➖ does not block a later wave when it holds at least one task that is not
+  ✅, ⚠️ or ➖ and every such task belongs to a parked feature.
+- Only a re-plan clears ⏸ (`wave-plan`, "Re-planning"): it plans fixes for the feature's entries and moves its
+  unfinished tasks into new waves at the end of the plan. A wave whose file names `F<k> merged` waits for F<k> as
+  before, also when F<k> is parked.
+- `status_check.py <plan folder> --gate <N> [--park <F-IDs>]` applies these rules ("Unattended runs").
+
+## Unattended runs
+
+A script may run waves at night, with no one to answer: one fresh `claude -p` session per step, and every decision
+that needs counting or ordering made by the script. Two skill forms serve it; both never ask, never merge anything
+into the main branch and never push, and every stop they make is in git:
+
+- `/wave-run <plan folder> <N> unattended [park <F-IDs>]` (`wave-run`, "Unattended form");
+- `/wave-plan <plan folder> replan F<k> unattended [max <N>]` (`wave-plan`, "Unattended re-plan").
+
+The script reads the outcome from git with `status_check.py` (absolute path, "Skill paths"), never from the
+session's text:
+
+| Command | Prints | Exit |
+|---|---|---|
+| `status_check.py <plan folder>` | the status check ("Statuses") | 0 clean · 1 violations · 2 error |
+| `… --outcome [--park <F-IDs>]` | the outcome lines below | 0 · 2 error |
+| `… --gate <N> [--park <F-IDs>]` | `ok`, or one line `stop<TAB><code><TAB><detail>` per failed check: `wave-running`, `nothing-to-run`, `earlier-wave-open`, `feature-unmerged`, `open-problems` | 0 wave N may start · 1 it may not · 2 error |
+| `… --replan F<k> --base <commit> [--max-tasks <N>]` | `<rule>: <detail>` per broken limit of a re-plan (`wave-plan`, "Unattended re-plan") | 0 within limits · 1 broken · 2 error |
+
+Outcome lines have fields separated by one tab character (written `<TAB>` below) and `-` for an empty field.
+Statuses are words: ⬜ `todo`, 🔄 `active`, 👀 `review`, ✅ `done`, ⚠️ `problem`, ❌ `failed`, ➖ `dropped`, ⏸ `parked`.
+
+```
+plan<TAB><slug>
+wave<TAB><N><TAB><status><TAB><stop code that ends its Execution, task-mode for a task-mode wait, or ->
+feature<TAB><ID><TAB><status><TAB><Waiting for>
+task<TAB><ID><TAB><feature><TAB><wave><TAB><status>
+entry<TAB><ID><TAB><open | planned><TAB><features it concerns, comma-separated>
+next<TAB><the first wave with a task to run, or ->
+```
 
 ## Problem log
 `problems.md` is created with the first entry:

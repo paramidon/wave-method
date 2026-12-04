@@ -19,6 +19,11 @@ and no other file carries a version. Changes since the last tag go into a line
   worktrees only from `git worktree list`. A Codex session cannot name its model, so it runs only `low` tasks.
   `wave-triage` and `wave-plan` cut vertical slices: dependent work stays in one part and one feature, a foundation
   that several problems need gets its own first part, and the triage answer ends with a night schedule.
+  For a script that runs waves at night: `wave-run <plan> <N> unattended [park <F-IDs>]` never asks, never merges and
+  records every stop in git; a feature can be `⏸ parked` for the night, its tasks skipped and its entries raising no
+  stop, until a re-plan by day moves its unfinished tasks to the end; `wave-plan <plan> replan F<k> unattended
+  [max <N>]` re-plans one feature in appended waves only; `status_check.py` gains `--outcome`, `--gate` and
+  `--replan`, which the script reads instead of the session's text.
 - v2.15.0 (2026-11-29) — Codex with approvals works again without the permission profile (a regression of v2.13.0): `wave-auto`
   no longer stops `git-read-only` before trying; a write the sandbox refuses is run again with escalated permissions,
   and Codex subagents get a `Git writes:` prompt line. `git-read-only` is left for a refused escalation or approval
