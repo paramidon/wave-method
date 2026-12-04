@@ -1,6 +1,6 @@
 ---
 name: wave-plan
-description: Turn the user's list of problems/features into an implementation plan for parallel subagents — code analysis, architecture, grouping into features, slicing into low/medium/high complexity tasks, waves with disjoint files, and ready-to-paste task prompts, all in one plan folder (README, solution files, one file per wave, problem log) on its own tracking branch. Second stage of the wave-triage → wave-plan → wave-run pipeline. Use when the user runs "/wave-plan <index> part <K>" for a part of a triage index, brings a short list of tasks and wants them split into waves for subagents ("нарежь на волны", "/wave-plan"), or wants open problems from a plan's problem log re-planned. Recommended model: high complexity (Opus-class), because this skill does the design work so the executors don't have to.
+description: Turn the user's list of problems/features into an implementation plan for parallel subagents — code analysis, architecture, grouping into features, slicing into low/medium/high complexity tasks, waves with disjoint files, and ready-to-paste task prompts, all in one plan folder (README, solution files, one file per wave, problem log) on its own tracking branch. Second stage of the wave-triage → wave-plan → wave-run pipeline. Use when the user runs "/wave-plan <index> part <K>" for a part of a triage index, brings a short list of tasks and wants them split into waves for subagents ("нарежь на волны", "/wave-plan"), or wants open problems from a plan's problem log re-planned. An unattended form ("/wave-plan <plan> replan F<k> unattended") re-plans one feature for a script that runs waves at night, within limits checked by code. Recommended model: high complexity (Opus-class), because this skill does the design work so the executors don't have to.
 ---
 
 # wave-plan — design and slice tasks into waves
@@ -33,6 +33,9 @@ Pipeline: `wave-triage` → `wave-plan` (one run per part, fresh session each) �
   `/wave-triage <the list>` · `$wave-triage <the list>`. Otherwise go on with step 1.
   The plan folder is `plans/<YYYY-MM-DD>-<slug>/`.
 - **An existing plan folder** with open entries in its `problems.md` — re-planning (see below).
+- **An unattended re-plan of one feature**, for a script that runs waves at night:
+  `/wave-plan <plan folder> replan F<k> unattended [max <N>]` ·
+  `$wave-plan <plan folder> replan F<k> unattended [max <N>]` (see "Unattended re-plan").
 
 ## Output
 One plan folder with the files of `layout.md`, each created only when it has content. The `wave-run` skill
@@ -65,11 +68,51 @@ tasks for a blocked feature (also one the user rejected in review) belong to tha
 to try" line when the fix changes what the user sees (add the line if the README has none). Fixes for a
 feature that is already merged go into a new feature. Run the status check (script, `layout.md`, "Statuses") before committing.
 
+**Moving unfinished tasks.** To move a feature's unfinished tasks: each of its tasks that is ⬜ or ⏸ becomes
+`➖ superseded by <new ID>`, and a new task with a new ID, the same slug, complexity and files, and the same prompt
+(only its known failures and `After` brought up to date) goes into a new wave after the last one. Keep their order:
+one new wave for each old wave that had such tasks, in the old order. A wave whose tasks are all ➖ now becomes
+`➖ dropped (tasks → wave <M>)`. Wave files of earlier waves are not edited.
+
+**A parked feature** (`⏸ parked`, `layout.md`, "Parked features") is re-planned like a blocked one: fix tasks for its
+entries in new waves after the last one, then its unfinished tasks moved after them. Its row loses ⏸: ⚠️ blocked with
+`Waiting for: wave <M>` while one of its entries waits for a fix task, otherwise 🔄 with `Waiting for: wave <M>`.
+
 **Red feature branch at a re-plan.** When an open entry leaves tests red on a feature branch, every task of that
 feature that runs before the fix starts from a red branch. Prefer placing the fix tasks before them. Otherwise list
 the red tests (`layout.md`, "Files of a plan folder", known failures) in the README, in every wave file not run yet
 with a task of that feature before the fix, and in each such task's acceptance ("green except exactly these N").
 Never leave `Known failures: none` in a task that starts from a red branch.
+
+## Unattended re-plan
+
+`/wave-plan <plan folder> replan F<k> unattended [max <N>]` re-plans one feature for a script that runs waves at
+night (`layout.md`, "Unattended runs"); `max` is the task limit, 3 when absent. It is the re-plan above, within these
+limits:
+
+- **Only F<k>.** Plan fixes only for the entries of `problems.md` with `status: open` that concern F<k> (its own
+  entries and entries that name one of its tasks). Never change a Features row, task row, wave file or entry of
+  another feature. No such entry → stop `nothing-to-replan`.
+- **Never ask.** Where step 1 would ask, choose the reading that needs the fewest tasks and files, and record it in
+  README "Assumptions":
+  `Assumed (unattended, not asked) · F<k>: <question> → <chosen reading>; not chosen: <other reading>`.
+- **Nothing new to install.** No task may add a package, a dependency, a system tool, a test engine or a CI change.
+  A fix that needs one → stop `replan-limit`.
+- **Appended.** Fix tasks go into new waves after the last one; then F<k>'s unfinished tasks are moved after them
+  ("Moving unfinished tasks"). Existing wave files and solution files stay as they are; `solutions/lite.md` only gains
+  sections at its end. A wave of this re-plan may hold one task.
+- **At most `max` new tasks**, the moved ones not counted. A fix that needs more → stop `replan-limit`.
+- **Checked by code before the commit.** With every file written and nothing committed, run the status check and fix
+  what it prints; then run, in the tracking worktree,
+  `python <wave skills folder>/wave-plan/scripts/status_check.py <plan folder> --replan F<k> --base HEAD --max-tasks <max>`.
+  A printed line → undo every write (`git -C <tracking worktree> checkout -- <plan folder>`, then
+  `git -C <tracking worktree> clean -fd -- <plan folder>`) and stop `replan-limit` with that line.
+- **Only on the tracking branch.** Commit `Plan <slug>: re-plan F<k> (unattended)`; its `Re-plans:` sub-item ends
+  with `· unattended F<k>`. Skip step 9.3: never merge into the main branch; never push.
+
+A stop is the first line after `Started:`, `Stop <code>: <one line> — next: <action>`, and writes nothing:
+`wave-running` (a wave of the plan is 🔄), `nothing-to-replan`, `replan-limit`. The script reads the result from git:
+a new commit on `plan/<slug>` that passes the same check.
 
 ## Steps
 
@@ -154,7 +197,7 @@ Task = one prompt for one subagent; every task belongs to exactly one feature.
 - A wave may mix tasks of different features. Tasks of one feature in later waves start from the feature
   branch, so they see the earlier tasks of that feature.
 - 2–5 tasks per wave; tasks of one wave share no files (merges and parallel builds stay conflict-free).
-- A wave with one task is allowed only for a `high` task that cannot be paired or sliced.
+- A wave with one task is allowed only for a `high` task that cannot be paired or sliced, or in an unattended re-plan.
 - A low/medium task left alone is attached to another wave or merged into an adjacent prompt. Never a solo wave.
 - A closing task (final integration, cleanup, docs, checks) is a task whose `After` lists every other task of
   its wave. Its prompt starts (after the gate line) with: "This task runs after tasks <IDs> of this wave; their changes are already
@@ -202,17 +245,19 @@ Apart from the gate line, write prompts without tying them to a specific vendor'
   wave that needs it names `F<k> merged` in its `Depends on:` line.
 - Every feature is a vertical slice: its "How to try" line is something the user can do by hand, or one command,
   with only this feature and the features it waits for merged.
-- No single-task waves except an unpairable `high` task; no solo `low`/`medium` task anywhere.
+- No single-task waves except an unpairable `high` task or a wave of an unattended re-plan; no other solo
+  `low`/`medium` task.
 - Every high task is justified; every `medium` and `high` prompt starts with its gate line, naming its own
   complexity.
 - `After` names only tasks of the same wave, without cycles; every `Needs` is explained in its prompt.
-- Feature IDs and task IDs are unique in the plan; slugs are distinct; the plan slug is unique in `plans/`.
+- Feature IDs and task IDs are unique in the plan; slugs are distinct, except that a moved task keeps its slug; the plan slug is unique in `plans/`.
 - Every prompt names solution files that exist, and sections that exist in them.
 - README stays within its size goal; long text moved to solution files or `history.md`.
 - Known failures of every task match the branch it starts from; at a re-plan, every wave file not run yet of an
   affected feature is checked against the feature branch.
 - No check searches the whole repository (the plan folder would match).
 - Re-plan: the status check (script, `layout.md`, "Statuses") passes.
+- Unattended re-plan: the `--replan` check prints nothing.
 
 ### 9. Write, commit on the tracking branch, merge
 1. Tracking worktree from the main branch (`<main>` = `master` or `main`):
@@ -227,7 +272,7 @@ Apart from the gate line, write prompts without tying them to a specific vendor'
 3. Merge into the main branch so the plan is visible there: the main checkout must be ready for the merge of
    `plan/<slug>` (`layout.md`, "Main readiness"); then
    `git -C <main checkout> merge --no-ff plan/<slug> -m "Plan <slug>: <short>"`.
-   If the main checkout is not ready, do not touch it: give the user the merge command.
+   If the main checkout is not ready, do not touch it: give the user the merge command. An unattended re-plan skips this item.
 4. **Keep** the tracking branch and its worktree: `wave-run` records statuses there and deletes them when
    every feature is merged. Never push.
 
