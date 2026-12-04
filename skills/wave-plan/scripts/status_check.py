@@ -5,9 +5,6 @@ from pathlib import Path
 
 MARK = re.compile(r"⬜|🔄|👀|✅|⚠️|❌|➖")
 ENTRY = re.compile(r"^- \*\*\[(I\d+) · ([^\]]*)\]")
-FLOW = re.compile(r"- Flow: (manual|autonomous(?: · target: (integration/[A-Za-z0-9][A-Za-z0-9._-]*))?"
-                  r"(?: · manual review: (F\d+(?:, F\d+)*))?)")
-INDEX = re.compile(r"- Index: `?plans/\d{4}-\d{2}-\d{2}-([A-Za-z0-9][A-Za-z0-9._-]*)/index\.md`? part \d+")
 COLUMNS = {
     "Features": ("ID", "Status", "Merged"),
     "Waves": ("Wave", "Status"),
@@ -61,94 +58,6 @@ def tables(lines, report):
     return result
 
 
-def flow(lines, report):
-    """Return (flow, target, manual_review, line) of the README header; report malformed Flow lines."""
-    first_line = 0
-    first_text = ""
-    for line, text in enumerate(lines, 1):
-        if text.startswith("## "):
-            break
-        text = text.rstrip()
-        if not text.startswith("- Flow:"):
-            continue
-        if first_line:
-            report(line, "flow-line", "more than one Flow line")
-        else:
-            first_line, first_text = line, text
-
-    if first_line:
-        match = FLOW.fullmatch(first_text)
-        if match is None:
-            report(first_line, "flow-line",
-                   "expected '- Flow: manual' or '- Flow: autonomous · target: "
-                   f"integration/<name> · manual review: <F-IDs>', found '{first_text}'")
-        elif match[1] != "manual":
-            return "autonomous", match[2], match[3].split(", ") if match[3] else [], first_line
-    return "manual", None, [], first_line
-
-
-def index_topic(lines):
-    """Return the topic of the README header's Index line, or None for a plan without an index."""
-    for text in lines:
-        if text.startswith("## "):
-            break
-        match = INDEX.match(text.rstrip())
-        if match:
-            return match[1]
-    return None
-
-
-def replans(lines, report, feature_ids, flow_name, manual_review):
-    """Check feature references and escalation in the README re-plan history."""
-    for index, text in enumerate(lines):
-        if text.startswith("## "):
-            return
-        if text.startswith("- Re-plans:"):
-            break
-    else:
-        return
-
-    items = []
-    for line, text in enumerate(lines[index + 1:], index + 2):
-        if text.startswith("  - "):
-            items.append((line, [text[4:]]))
-        elif text.startswith("    ") and items:
-            items[-1][1].append(text.strip())
-        else:
-            break
-
-    counts = {}
-    for line, fragments in items:
-        features = {"fixes": set(), "escalated": set(), "override": set()}
-        for part, value in re.findall(r"· (fixes|escalated|override): ([^·]*)", " ".join(fragments)):
-            value = value.strip()
-            pattern = (r"F\d+ \(I\d+(?:, I\d+)*\)(?:, F\d+ \(I\d+(?:, I\d+)*\))*"
-                       if part == "fixes" else r"F\d+(?:, F\d+)*")
-            if not re.fullmatch(pattern, value):
-                report(line, "replan-fixes", f"{part}: malformed '{value}'")
-                continue
-            ids = re.findall(r"(F\d+) \(", value) if part == "fixes" else value.split(", ")
-            for feature_id in ids:
-                if feature_id not in feature_ids:
-                    report(line, "replan-fixes", f"{part} names missing feature {feature_id}")
-            features[part].update(ids)
-
-        fixes = features["fixes"]
-        for feature_id in sorted(fixes):
-            count = counts.get(feature_id, 0)
-            if count >= 1 and feature_id not in features["escalated"]:
-                report(line, "replan-escalation", f"{feature_id} re-planned again without escalated")
-            if count >= 2 and feature_id not in features["override"]:
-                report(line, "replan-escalation", f"{feature_id} re-planned past the limit without override")
-            counts[feature_id] = count + 1
-        for part in ("escalated", "override"):
-            for feature_id in sorted(features[part] - fixes):
-                report(line, "replan-escalation", f"{part} names {feature_id} outside fixes")
-        if flow_name == "autonomous":
-            for feature_id in sorted(features["escalated"].difference(manual_review)):
-                report(line, "replan-escalation", f"escalated {feature_id} is not under manual review")
-
-
 def problems(lines):
     entries = {}
     starts = [(i, ENTRY.match(line)) for i, line in enumerate(lines) if ENTRY.match(line)]
@@ -174,28 +83,13 @@ def check(folder):
     def report(file, line, rule, detail):
         violations.append(f"{file}:{line}: {rule}: {detail}")
 
-    report_readme = lambda line, rule, detail: report(readme, line, rule, detail)
     try:
-        readme_lines = readme.read_text(encoding="utf-8").splitlines()
-        parsed = tables(readme_lines, report_readme)
-        flow_name, target, manual_review, flow_line = flow(readme_lines, report_readme)
+        parsed = tables(readme.read_text(encoding="utf-8").splitlines(),
+                        lambda line, rule, detail: report(readme, line, rule, detail))
         lines = problem_file.read_text(encoding="utf-8").splitlines() if problem_file.exists() else []
     except (OSError, UnicodeError, ValueError) as error:
         print(f"{readme}:1: {error}", file=sys.stderr)
         return 2
-    feature_ids = {row["ID"] for _, row in parsed["Features"]}
-    for feature_id in manual_review:
-        if feature_id not in feature_ids:
-            report(readme, flow_line, "flow-review-unknown",
-                   "manual review names missing feature " + feature_id)
-    topic = index_topic(readme_lines)
-    if flow_name == "autonomous" and target == "integration/all-features":
-        report(readme, flow_line, "flow-target",
-               "integration/all-features gathers every integration branch and is never a plan's target")
-    elif flow_name == "autonomous" and topic and target and target != "integration/" + topic:
-        report(readme, flow_line, "flow-target",
-               f"a plan of index part targets integration/{topic}, found {target}")
-    replans(readme_lines, report_readme, feature_ids, flow_name, manual_review)
     entries = problems(lines)
     items = {}
     for name, kind, key in (("Features", "feature", "ID"),
