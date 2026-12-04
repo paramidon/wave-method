@@ -4,6 +4,19 @@ Releases are git tags `vMAJOR.MINOR.PATCH`; the release workflow copies the tag 
 and no other file carries a version. Changes since the last tag go into a line
 `- Unreleased — …` at the top; a release renames it to the tag and date.
 
+- Unreleased — breaking, the next release is v3.0.0. The skills go back to v2.12.0. Removed: `wave-auto` with its
+  navigator; autonomous flow with `wave-run/autonomous.md`, integration branches, `integration/all-features` and
+  claim refs; the flow switch and re-plan escalation; the coordinated phases of `wave-triage`; the Codex permission
+  profile and model lookup; the split of `layout.md` into `layout-*.md` with `test_layout.py`; example 03 and the
+  rehearsal docs under `docs/rehearsals/`. Why: since v2.13.0 the skills had grown too complex to follow, and
+  `wave-auto` still did not finish a night unattended. Kept from v2.13.0–v2.15.0: a task adds its own files by name
+  and never commits generated files; `wave-run` checks every commit of a task for out-of-scope paths and never cleans
+  them up with a new commit; `Wave-Model` sits in one trailer block with any other trailer, and the tier gate reads it
+  with git; a wave file's `Merged` time comes from the merge commit; `status_check.py` reports a `Merged` hash on a
+  feature that is not ✅ merged (`merged-fields`); every skill launches at most the environment's parallel limit of
+  subagents at once; the fixes to example 01; task commits and files without a byte order mark; the check of the
+  commit subject `<plan> <feature-id> / <task-id>: `; the task-mode "Commit rules"; `wave-status` takes leftover
+  worktrees only from `git worktree list`. A Codex session cannot name its model, so it runs only `low` tasks.
 - v2.15.0 (2026-11-29) — Codex with approvals works again without the permission profile (a regression of v2.13.0): `wave-auto`
   no longer stops `git-read-only` before trying; a write the sandbox refuses is run again with escalated permissions,
   and Codex subagents get a `Git writes:` prompt line. `git-read-only` is left for a refused escalation or approval
