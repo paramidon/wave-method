@@ -1,6 +1,6 @@
 ---
 name: wave-run
-description: Third stage of the wave-triage → wave-plan → wave-run pipeline. Execute one wave of a plan folder written by wave-plan — run the tasks as subagents (in parallel where the environment allows; a task worktree only for concurrent tasks of one feature), merge each task branch into its feature branch, resolve conflicts, run the tests, record task, wave and feature status plus found problems on the plan's tracking branch, keep earlier statuses current when problems close, offer each feature whose tasks (possibly spread over several waves) are all done for the user's review on its own branch, merge it into the main branch only when the user approves that feature (in the same session, or later with "/wave-run <plan> merge <F-ID>"), or, in a plan whose flow is autonomous, approve it itself under fixed conditions and merge it into an integration branch the user merges later, and archive the plan when it is finished. Uses a run lock and stop codes. Waves of different plans may run at the same time. Use when the user says "/wave-run <plan> <N>", "запусти волну N", "/wave-run <plan> merge F1", "смержи фичу", or asks to run the next wave of a plan in plans/ or to merge a reviewed feature. Recommended model: medium complexity (Sonnet 5.5 / GPT-6.2-Sol) — the coordinator only dispatches, merges, checks and records; but a wave with high tasks needs access to a high-complexity model for its tasks.
+description: Third stage of the wave-triage → wave-plan → wave-run pipeline. Execute one wave of a plan folder written by wave-plan — run the tasks as subagents (in parallel where the environment allows; a task worktree only for concurrent tasks of one feature), merge each task branch into its feature branch, resolve conflicts, run the tests, record task, wave and feature status plus found problems on the plan's tracking branch, keep earlier statuses current when problems close, offer each feature whose tasks (possibly spread over several waves) are all done for the user's review on its own branch, merge it into the main branch only when the user approves that feature (in the same session, or later with "/wave-run <plan> merge <F-ID>"), and archive the plan when it is finished. Uses a run lock and stop codes. Waves of different plans may run at the same time. Use when the user says "/wave-run <plan> <N>", "запусти волну N", "/wave-run <plan> merge F1", "смержи фичу", or asks to run the next wave of a plan in plans/ or to merge a reviewed feature. Recommended model: medium complexity (Sonnet 5.5 / GPT-6.1 SOL) — the coordinator only dispatches, merges, checks and records; but a wave with high tasks needs access to a high-complexity model for its tasks.
 ---
 
 # wave-run — execute one wave of a plan
@@ -12,16 +12,15 @@ Skill paths such as `wave-plan/layout.md` are relative to the wave skills folder
 folder (`wave-plan/layout.md`, "Skill paths").
 
 **A task-mode session** (arguments `… task <ID>`): read `wave-run/task-mode.md` next, before any other file, whole and
-in a tool call of its own that prints that file and nothing else (read together with long files, its middle can be
-cut). Its "Commit rules" cover every commit of such a session, which gets no launch header (step 4).
+with a command that reads that file alone (read together with long files, its middle can be cut). Its "Commit rules"
+cover every commit of such a session, which gets no launch header (step 4).
 
 ## Layout
 
-Read `wave-plan/layout.md` first, then the `layout-*.md` files beside it that its "Who reads what" lists for your
-role: each whole, in a tool call of its own that prints that file and nothing else, never by a search or a line range
-(a long output is cut in the middle). Together they are the single source of truth for the plan folder layout, **what
-the coordinator reads**, model tiers, branch and worktree names, status rules, "Running waves", the problem-log format
-and the Markdown rules, "Main readiness", "Feature review" and "Archive"; this skill does not repeat them.
+Read `wave-plan/layout.md` first: plan folder layout, **what the coordinator reads**, model
+tiers, branch and worktree names, status rules, "Running waves", the problem-log format and the Markdown
+rules, "Main readiness", "Feature review" and "Archive". It is the single source of truth; this skill does not
+repeat it.
 
 Arguments: the plan folder and the wave number. Without a number, take the first wave with status ⬜ or ❌; if
 there is none but a feature is `👀 review`, offer the ready features for review (see `wave-run/merge.md`).
@@ -30,15 +29,6 @@ or a `👀 review` feature, and name it to the user. Task-mode forms:
 `/wave-run <plan folder> <N> task <ID>` · `$wave-run <plan folder> <N> task <ID>`. Merge form (the user approves
 the named features after review): `/wave-run <plan folder> merge <F-IDs>` · `$wave-run <plan folder> merge <F-IDs>`
 (see `wave-run/merge.md`).
-Flow form (switches the plan's flow between waves, `layout.md`, "Flow"):
-`/wave-run <plan folder> flow <manual|autonomous> [review <F-IDs>]` ·
-`$wave-run <plan folder> flow <manual|autonomous> [review <F-IDs>]` (see `wave-run/autonomous.md`, "Flow form").
-**Coordinated run** (`layout.md`, "Coordinated runs"; steps `wave`, `task`, `flow`): the plan must be in
-autonomous flow, else stop `manual-flow` before anything is written. Every task runs in task mode
-(`task-mode.md`): no task subagent is launched and `tier-missing` is not checked, because the coordinator
-launches each task on a model of its tier. Nothing is asked, `report.md` is not read, and the run ends with the
-return line of that section instead of the final report. Step 1 writes `Capabilities: coordinated run (every task
-in task mode)`.
 
 The coordinator does not write task code itself (except merge-conflict resolution) and does not change the
 plan's solutions.
@@ -49,28 +39,24 @@ plan's solutions.
 - Tasks run on the **feature branch** (direct) or on task branches merged back into it (step 4). A feature branch
   holds only its own feature, so it is the branch the user reviews (`layout.md`, "Feature review").
 - A feature whose tasks are all ✅ or ➖ and whose full check is green becomes `👀 review` and waits for the user's
-  review. It reaches `<main>` only when the user approves that feature (step 10, `wave-run/merge.md`), or, in
-  autonomous flow, when `wave-run` auto-approves it (`layout.md`, "Flow").
+  review. It reaches `<main>` only when the user approves that feature (step 10, `wave-run/merge.md`).
 - Statuses and problem entries live on the **tracking branch** `plan/<plan>`; task and feature branches never edit
   `plans/`. The tracking branch is merged into `<main>` once per run that merges a feature.
 
 ## Hard rules
 
 - **Nothing is ever committed directly on the main branch** (`master`/`main`). It only receives
-  `merge --no-ff` of an approved feature branch and of the tracking branch (`wave-run/merge.md`). In autonomous
-  flow it receives nothing: `<main>` is the integration branch (`layout.md`, "Integration target").
+  `merge --no-ff` of an approved feature branch and of the tracking branch (`wave-run/merge.md`).
 - **The coordinator never works in the main checkout.** All edits, git commands and builds run in the
   worktrees below (use `git -C <path>` or set the working folder there). The main checkout is touched only
   for reading and for the final merges.
 - **A feature is never merged into the main branch partially**: not while any of its tasks is ⬜, 🔄, ⚠️ or ❌.
-- **A feature is never merged without the user's approval** of that feature (`layout.md`, "Feature review"), or,
-  in autonomous flow, by the auto-approval of `wave-run/autonomous.md`, which merges into the integration branch
-  only. In manual flow a wave only makes it `👀 review`; there is no "merge all" default.
+- **A feature is never merged without the user's approval** of that feature (`layout.md`, "Feature review"). A
+  wave only makes it `👀 review`; there is no "merge all" default.
 - **A task is never run on a model below its tier** (see "Environment capabilities"), and work done below its
   tier is never merged (`layout.md`, "Tier gate"; step 5).
 - **Every final report follows the template of `wave-run/report.md`**, read right before writing it. The
-  environment's default answer style never shortens it. A coordinated run returns its return line instead
-  (`layout.md`, "Coordinated runs").
+  environment's default answer style never shortens it.
 - Never push.
 
 ## Environment capabilities
@@ -84,7 +70,7 @@ file's Execution (`Capabilities: …`).
 |---|---|---|
 | subagents | every task | every task runs in task mode |
 | parallel subagents | one launch group at once, up to the parallel limit (`layout.md`, "Environment capabilities") | launch the group's tasks one after another; same worktrees and checks |
-| model choice per subagent | tiers; the model of a tier per vendor: `layout.md`, "Vendors" | a task whose tier is at most the default subagent model's tier runs as usual; a higher task runs in task mode on a model of its tier; no such model in the environment → stop `tier-missing` |
+| model choice per subagent | tiers | a task whose tier is at most the default subagent model's tier runs as usual; a higher task runs in task mode on a model of its tier; no such model in the environment → stop `tier-missing` |
 | continuing a subagent | commit requests, fixes, conflicts | a new subagent of the same tier gets the original prompt, the previous report, the diff of its work and the error text; it counts as an attempt |
 | a tool from the task's `Needs` | that task | the task runs in task mode, in a session that has the tool |
 | built-in worktree isolation | optional | `git worktree add` as in step 4 (the default) |
@@ -105,14 +91,11 @@ Every stop prints `Stop <code>: <one line> — next: <command or action>` as the
 A stop after the wave started is also the last line of the wave file's "Execution" and is committed with
 `Plan <plan>: wave <N> stopped`. A stop before the wave started writes nothing, except `plan-defect`: its entry is
 appended to `problems.md` on the tracking branch (tracking worktree as in step 2) and committed as
-`Plan <plan>: plan defect I<n>`; the wave stays ⬜. In autonomous flow a sync of `autonomous.md`, "Integration
-target", step 2 may have gathered work into `integration/all-features` before such a stop; it stays.
-For `git-read-only` in Codex the permission block of `layout.md`, "Vendors", "Permissions in Codex", follows the stop
-line. A stop whose own record cannot be written is only reported.
+`Plan <plan>: plan defect I<n>`; the wave stays ⬜.
 
 | Code | When | Next |
 |---|---|---|
-| `wave-running` | a wave of this plan is 🔄, unless it is this wave waiting for task mode; in autonomous flow also a target claim held by another run (`layout.md`, "Target claim") | wait for it, or the user releases the lock |
+| `wave-running` | a wave of this plan is 🔄, unless it is this wave waiting for task mode | wait for it, or the user releases the lock |
 | `earlier-wave-open` | an earlier wave is ⬜, 🔄 or ❌ | run or re-plan that wave |
 | `feature-unmerged` | the wave file's `Depends on:` names `F<k> merged` and F<k> is not `✅ merged` | review F<k> (`layout.md`, "Feature review"), then `/wave-run <plan folder> merge F<k>`<br>`$wave-run <plan folder> merge F<k>` |
 | `leftover-branches` | task branches or worktrees of this wave exist | the user: continue from them, delete them, or stop |
@@ -121,11 +104,6 @@ line. A stop whose own record cannot be written is only reported.
 | `tier-missing` | no model of a task's tier exists in this environment | re-slice, or run from an environment that has it |
 | `tier-mismatch` | a task-mode session runs a model below the task's tier, or cannot tell its model (`layout.md`, "Tier gate") | run the task again in a fresh session with a model of its tier |
 | `capability-missing` | a needed capability is missing and task mode cannot help | see "Environment capabilities" |
-| `git-read-only` | a git write is refused and cannot be approved: the escalated command is refused too, or the session cannot ask (`layout.md`, "Vendors", "Git writes in Codex"); also when a task returns this stop | the `next:` of `layout.md`, "Vendors", "Permissions in Codex" |
-| `manual-flow` | a coordinated run of a plan in manual flow | `/wave-run <plan folder> flow autonomous`<br>`$wave-run <plan folder> flow autonomous` |
-| `target-unsafe` | autonomous flow cannot guarantee that merges stay on the integration branch (`layout.md`, "Integration target"); the line names the failed check | fix what the line names (free the integration branch, clean or remove its worktree), then run the same command again |
-| `target-conflict` | merging `<main branch>` into the integration branch conflicts, a branch just created from `integration/all-features` included (`wave-run/autonomous.md`, "Integration target", step 2) | merge `integration/<name>` into `<main branch>`, or `<main branch>` into it, yourself; for a branch just created: in the worktree of `integration/all-features` run `git merge --no-ff <main branch>`, resolve and commit; then run the same command again |
-| `target-unmerged` | the flow form switches to manual while the integration branch has commits `<main branch>` lacks | review `git diff <main branch>...integration/<name>`, merge it yourself, then run the flow form again |
 | `red-before-wave` | a feature check is red after merging `<main>` in, before the wave | the user decides: fix or re-plan |
 | `red-after-merge` | a task stays red after 2 attempts | `/wave-plan <plan folder>`<br>`$wave-plan <plan folder>` (the task is ⚠️) |
 | `design-conflict` | a merge conflict would change a plan solution | the user decides |
@@ -133,8 +111,8 @@ line. A stop whose own record cannot be written is only reported.
 | `nothing-to-run` | no wave is ⬜ or ❌ and no feature is `👀 review` | `/wave-status <plan folder>`<br>`$wave-status <plan folder>` |
 
 `main-dirty` is not a stop: the approved feature keeps `👀 review` with `Waiting for: main-dirty`; the report gives
-the reason, and `/wave-run <plan folder> merge <F-ID>` · `$wave-run <plan folder> merge <F-ID>` merges it once
-`<main checkout>` is ready (see `wave-run/merge.md`).
+the reason, and `/wave-run <plan folder> merge <F-ID>` · `$wave-run <plan folder> merge <F-ID>` merges it once the
+main checkout is ready (see `wave-run/merge.md`).
 
 ## Fix loop
 
@@ -143,9 +121,7 @@ missing report block — send the request (what to commit, the error text, or th
 same subagent, or its replacement ("Environment capabilities", row "continuing a subagent"). It commits on its
 branch (a direct task: on the feature branch); merge a task branch again, then repeat the check that failed. A red
 check gets at most 2 attempts per task; then the task is ⚠️ with a problem entry, and if no other task can
-continue, stop `red-after-merge`. Without a subagent to send it to (a coordinated run, or a resume in a session
-without subagents), the request becomes a fix request for a task-mode session (`task-mode.md`, "Fix requests");
-each counts as an attempt.
+continue, stop `red-after-merge`.
 
 ## Steps
 
@@ -153,22 +129,14 @@ each counts as an attempt.
 
 - Find the tracking worktree: `git worktree list`. If `plan/<plan>` exists, read the plan folder there;
   otherwise read it from `<main>`.
-  When the plan folder is missing in the main checkout (a plan of autonomous flow, `layout.md`,
-  "Planning in autonomous flow"), first find its tracking branch among `plan/*`: use the branch where
-  `git cat-file -e <branch>:<plan folder>/README.md` succeeds and the README slug matches the branch name after
-  `plan/`. Read the plan folder from that branch.
 - **Extra files.** Read `task-mode.md` when the arguments are `… task <ID>`, when this wave's Execution ends with
   `Waiting: task mode …`, or when the capability check below sends a task to task mode. Read `merge.md` when the
   arguments are `merge <F-IDs>`, when no wave is ⬜ or ❌, or in step 10 when the user approves a feature. Read
   `report.md` right before every final report (a finished wave, a stop, a task-mode wait, a merge), again each
-  time. Read `autonomous.md` when that README has
-  `Flow: autonomous`, or the arguments are `flow …`. Read the flow here, once, and keep it for the whole run.
-  Read nothing else of the `wave-run` folder. For the flow form, follow "Flow form" of `autonomous.md` here
-  instead of the wave steps below.
+  time. Read nothing else of the `wave-run` folder.
 - A wave of this plan is 🔄 → stop `wave-running`, unless it is this wave and its Execution ends with
   `Waiting: task mode …` (resume, see `wave-run/task-mode.md`). A task-mode session uses the checks of
   `task-mode.md` instead and does not start another coordinator.
-- Autonomous flow: the integration-target checks of `autonomous.md`, "Integration target", step 1. They take the target claim.
 - Read `README.md`, `waves/w<NN>.md` of this wave and `problems.md` (if it exists). Nothing else of the plan:
   the wave file holds everything the wave needs. If something is missing (a prompt, a file list, a dependency),
   that is a defect of the plan — stop `plan-defect` (see "Stops") and do not search other wave
@@ -181,21 +149,17 @@ each counts as an attempt.
 - Task branches or task worktrees of this wave already exist (`git branch --list "task/<plan>/*-w<N>-*"`) →
   show them and ask whether to continue from them, delete them, or stop `leftover-branches`. Never reuse them
   silently. A task-mode resume expects its prepared branches and checks them in step 5 instead.
-  Autonomous flow: `wave-run/autonomous.md`, "Points of steps 1–6".
 - Open entries in `problems.md` (if any) that concern this wave's tasks or their features (and are not `→` a task
   of this wave): show them and ask whether to proceed. If the user declines, stop `open-problems`.
-  Autonomous flow: `wave-run/autonomous.md`, "Points of steps 1–6".
 - A feature branch merged into `<main>` (`git branch --merged <main> "feat/<plan>/*"`) whose README row is not
   `✅ merged` (the user merged it, or a run was interrupted): write `✅ merged`, an empty `Waiting for` and the hash
-  of the merge (`layout.md`, "Feature review") into the README in the "wave N started" commit. In autonomous flow,
-  resolve `<main>` for this check as `autonomous.md`, "Integration target", step 1 says.
+  of the merge (`layout.md`, "Feature review") into the README in the "wave N started" commit.
 - Every feature that the wave file's `Depends on:` line names as `F<k> merged` is `✅ merged` (counting the repair
   above). Otherwise stop `feature-unmerged`, name the feature and its branch, and give its merge command.
 - Uncommitted changes in the main checkout do not matter at this step; do not touch them.
 
 ### 2. Tracking worktree
 
-- Autonomous flow: first `autonomous.md`, "Integration target", step 2.
 - If there is no `plan/<plan>` branch: `git worktree add -b plan/<plan> ../<repo-folder>.worktrees/<plan>-plan <main>`.
 - If the branch exists without a worktree: `git worktree add ../<repo-folder>.worktrees/<plan>-plan plan/<plan>`.
 - In the README set the wave to `🔄 since <YYYY-MM-DD HH:MM>` in "Waves", its tasks to 🔄 in "Tasks", their
@@ -203,7 +167,6 @@ each counts as an attempt.
   "Execution" gets `Started <YYYY-MM-DD HH:MM>.` (the run's start time from the clock) and `Capabilities: …` in the same commit on the tracking
   branch: `Plan <plan>: wave <N> started`. A task-mode resume keeps the existing start record.
 - Do not merge features that are `👀 review` from earlier runs: they wait for the user (step 9 offers them again).
-  Autonomous flow: they go to "Auto-approval" of `autonomous.md` after step 8.
 
 ### 3. Feature worktrees
 
@@ -214,9 +177,8 @@ For each feature that has a task in this wave:
 - Bring it up to date: in the feature worktree `git merge <main>` (this brings in features merged since,
   which later tasks may rely on), resolve conflicts as in step 6, run the check command. Known failures listed for
   this branch in the README or the wave file do not count. Any other red test here is a problem of the feature
-  before the wave: record it and stop `red-before-wave` for the user's decision (autonomous flow:
-  `autonomous.md`, "Points of steps 1–6"). A red test the plan does not list while an open entry names it is a
-  plan defect: stop `plan-defect`.
+  before the wave: record it and stop `red-before-wave` for the user's decision. A red test the plan does not list
+  while an open entry names it is a plan defect: stop `plan-defect`.
 - Write the feature branch into the "Branch" column of "Features".
 
 ### 4. Launch groups and placement
@@ -227,8 +189,6 @@ For each feature that has a task in this wave:
 | Placement | A task runs **direct** (feature worktree, feature branch) unless another task of its feature is in the same group; then each such task gets a task worktree and branch (`layout.md`, "Names"). Direct tasks of different features may share a group. |
 | Task mode | A task that step 1 sent to task mode is prepared in its worktree but not launched (`task-mode.md`). It gets no launch header: `task-mode.md`, "Commit rules", repeats the header's commit rules, so change both together. |
 
-Autonomous flow: before each launch group, skip tasks as `autonomous.md`, "Skipped tasks", says.
-
 For every task that needs a task worktree:
 
 ```bash
@@ -238,20 +198,16 @@ git worktree add -b task/<plan>/<feature-id>-w<N>-<task> ../<repo-folder>.worktr
 Built-in worktree isolation may be used instead, as long as the task starts from its feature branch head and
 ends committed on its own branch named as above. For a direct task, note `H = git -C <feature worktree> rev-parse HEAD` before launch.
 Model = the task's complexity tier. Launch each task as a subagent with this header followed by its code block from the wave file **verbatim**
-(the first line only for a `medium` or `high` task, the second only for such a task where the vendor states no model
-ID: `layout.md`, "Tier gate"); the `Git writes:` line is there only in Codex (`layout.md`, "Vendors", "Git writes in
-Codex"):
+(the first line only for a `medium` or `high` task, `layout.md`, "Tier gate"):
 Fill in every `<…>` of the header before launching: `<plan>` is the README header's `slug:` value, never the
 project's name, the README title or the plan folder name (`layout.md`, "Names").
 
 ```
 Required tier: <complexity> — <models of that tier or higher>. Stop if this session runs a weaker model.
-Model lookup: this environment states no model ID; before reading or changing anything, run this command and take its one output line as the exact model you run on: <command>
 Working folder: <absolute task worktree path, or the feature worktree for a direct task>.
 Branch: <task branch, or the feature branch for a direct task> (already checked out).
 Report language: <the language of the user's messages in this session>. Everything you write to the
 repository (code, comments, docs, commit messages) is in English, even where the existing text is not.
-Git writes: when the sandbox refuses a write (.git, a ref, a file or a check in a worktree), run the same command again with escalated permissions; asking for them is not a question to the user. If that is refused too, or this session cannot ask for them, stop with "Stop git-read-only: <the refused path> — next: <the command to run again>". Never work around a refusal.
 Plan folder (read-only): <absolute path of the plan folder in the tracking worktree>. Read only the files of
 it that the task names (paths are relative to the plan folder); do not read other waves, history or archive.
 Work only in the working folder. Do not edit anything under plans/. When done, commit your changes on this
@@ -265,8 +221,7 @@ mark: commit with git commit -m "<subject>" --trailer "Wave-Model: <model ID>" (
 trailer, -m "<body>" before them when you need one), or with git commit --file <file> where the file was
 written without a mark (bash printf; PowerShell [System.IO.File]::WriteAllText(<path>, <text>)); never write
 a message or a file with Windows PowerShell's Set-Content, Out-File or >, which add the mark. Do not switch
-branches, do not
-merge, do not push, do not touch other worktrees or the main checkout.
+branches, do not merge, do not push, do not touch other worktrees or the main checkout.
 End your report with exactly this block (one item per line, "none" when empty):
 Model: <the exact model ID you run on>
 Done: <what changed for the user or the project, in one or two plain sentences, not file names>
@@ -282,8 +237,6 @@ Problems: **[wave <N> / task <ID> / feature <F>] <essence>** — where: <file:li
 
 ### 5. Check each task
 
-- A task whose reply is `Stop git-read-only: …` is not a failed attempt: no fix loop and no problem entry. The task is
-  ❌ and the run stops `git-read-only`.
 - Task branch: `git log feat/<plan>/<feature>..<task branch>` shows the work is committed. Uncommitted changes left in a task worktree: use the fix loop and ask it to commit.
 - **Scope.** List every path that any commit of the task touched, including a file added and removed again:
   task branch `git log --no-merges --name-only --format= feat/<plan>/<feature>..<task branch> | sort -u`;
@@ -313,22 +266,18 @@ Problems: **[wave <N> / task <ID> / feature <F>] <essence>** — where: <file:li
   header says; then check it again from the scope bullet.
 - **Commit subject.** List `git log --no-merges --format="%h %s" <base>..<tip>` (`<base>` and `<tip>` as in the
   bullet above). After the hash and one space every line must start with `<plan> <feature-id> / <task-id>: `, compared
-  character by character, `<plan>` being the README header's `slug:` value. Auto-approval picks a task's commits by
-  this start (`layout.md`, "Flow", "Auto-approval", condition 4), so a commit named otherwise escapes it. Do not check
-  with `git log --grep`: it also matches lines of the body. Another start, when every path of the task is in scope:
-  fix loop — `git reset --soft <base>` and commit the task again as one commit as the header says, keeping a task-mode
-  report paragraph; the request names the exact start and `<base>`; then check it again from the scope bullet. A task
-  with an out-of-scope path is never rewritten (below).
+  character by character, `<plan>` being the README header's `slug:` value. Do not check with `git log --grep`: it
+  also matches lines of the body. Another start, when every path of the task is in scope: fix loop —
+  `git reset --soft <base>` and commit the task again as one commit as the header says; the request names the exact
+  start and `<base>`; then check it again from the scope bullet. A task with an out-of-scope path is never rewritten
+  (below).
 - Run the direct task's check command. A failure: use the fix loop.
 - Out-of-scope edits or unusable direct work: one entry in `problems.md`,
   `out of scope: <paths> (<commit hashes>)` for a scope failure, then ask the user. An out-of-scope path is
   never cleaned up instead: no commit that deletes or restores it, no amend or rebase, no fix loop for it. The only undo
   is `git revert --no-edit H..HEAD` for a direct task (never `git reset --hard` the feature branch without the
   user's explicit OK) and leaving a task branch unmerged.
-  Autonomous flow: `autonomous.md`, "Points of steps 1–6".
-- Read the report's final block, ignoring `none` values. For a task run in task mode, the block is the paragraph of
-  `Done:`/`Try:`/`Not checked:`/`Problems:` lines in the body of its last commit
-  (`git log -1 --format=%B <last commit of the task>`, `task-mode.md`). Every `Not checked:` line not covered by a later task, and
+- Read the report's final block, ignoring `none` values. Every `Not checked:` line not covered by a later task, and
   every `Problems:` line, becomes one entry of `problems.md` (add the ID, `status: open`). A report without the
   block, or with an empty `Done:`: ask the same subagent for it once (fix loop); still missing → one entry
   `report block missing`. Keep `Done:` and `Try:` for the feature's review brief (step 8).
@@ -342,7 +291,6 @@ git merge --no-ff <task branch> -m "Merge <plan> <feature-id> / <task-id>"
 ```
 
 - Conflicts: resolve them yourself when the resolution is mechanical (both sides added independent lines, imports, list entries). When it needs understanding of either task's logic, use the fix loop for the later task with the conflict description (it merges the feature branch into its branch and resolves), then merge again. A conflict that changes a plan solution → stop `design-conflict` and ask the user.
-  Autonomous flow: `autonomous.md`, "Points of steps 1–6".
 - Run the check command from the prompts (build + tests) in every feature worktree touched. Known failures
   from the README and the wave file do not count.
 - A new failure: find by files whose task it is and use the fix loop, passing the error text.
@@ -367,8 +315,6 @@ are now all ✅ or ➖:
    feature from its README "How to try" line and the `Try:` lines of its tasks (kept in the brief by earlier waves,
    and from this wave's reports); drop duplicates, steps that need a later feature, and every build, launch or
    test-suite step.
-   In "Worth a look" also copy every README "Assumptions" line `Assumed (autonomous, not asked) · F<k>: …`
-   of this feature (`layout.md`, "Assumed readings").
 
 Merge nothing into `<main>` in this step: a ready feature waits for the user's approval (step 10).
 
@@ -394,9 +340,7 @@ After a task-mode wait, reach this step on resume once the waiting tasks are che
 - Update `Waiting for` of every feature with a task in this wave: `wave <N>` (its next tasks), `I<n>` (an open
   entry), `review` (ready, waits for the user's review and approval), or `user: <question>`. Empty once merged.
 - New problems: append entries to `problems.md` with the next IDs (update `Next ID`), in the format of
-  `layout.md`; create the file with the first entry. For every feature a new entry concerns, count its earlier
-  re-plans: the README `Re-plans:` sub-items whose `fixes:` part names it (`layout.md`, "Re-plan escalation");
-  the report shows the count.
+  `layout.md`; create the file with the first entry.
 - Closed problems: every open entry this wave fixed or verified (its `→ task Y` tasks are now ✅, or a check of
   this wave verified it) gets its closing status and moves to "Closed problems" of the wave file where it was
   found. Then update every earlier task, wave and feature it concerned, as `layout.md` says
@@ -412,11 +356,9 @@ After a task-mode wait, reach this step on resume once the waiting tasks are che
   `git -C <main checkout> merge --no-ff plan/<plan> -m "Plan <plan>: status after wave <N>"`.
   The tracking branch only changes `plans/`, so this merge has no code conflicts.
 - Remove the worktrees of features recorded as merged and `git branch -d feat/<plan>/<feature>`. Keep the worktree
-  and branch of a ready feature: the user reviews and checks it there. In autonomous flow, keep a recovered
-  auto-merged feature's branch as in `autonomous.md`, "Auto-approval".
+  and branch of a ready feature: the user reviews and checks it there.
 - When the plan is archived: remove the tracking worktree and `git branch -d plan/<plan>`. A plan whose features are
   all merged but which has open entries keeps its tracking branch and worktree (it waits for a re-plan).
-- Autonomous flow: then run "Auto-approval" of `autonomous.md`.
 
 ### 9. Report to the user
 
@@ -427,8 +369,6 @@ format is part of the user's request: never retell it as prose, drop a section o
 link. Check the report against the template before sending it.
 
 ### 10. Ask about each ready feature
-
-Autonomous flow: skip this step; "Auto-approval" of `autonomous.md` ran after step 8.
 
 Ask once per `👀 review` feature, at the end of the report, with the merge question of `wave-run/report.md`. Then
 wait for the answer. Read `wave-run/merge.md` before acting on it.
