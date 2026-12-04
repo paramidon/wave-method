@@ -57,8 +57,8 @@ comes first: the user reads it before anything about waves.
   `Status`, `Waiting for`, `Branch` and `Merged` values. `Branch` is the feature branch `feat/<plan>/<feature>`
   (`—` when it does not exist yet); for a `👀 review` feature it is the branch the user reviews. Show an old
   `✅ ready` as `👀 review` (`layout.md`, "Statuses"). `Tasks` is `<done>/<total>`: tasks of the feature with
-  status ✅, over its tasks that are not ➖ (`—` when none). Add the failing task IDs after it for ⚠️ and ❌ tasks
-  (`2/4 · ⚠️ B`).
+  status ✅, over its tasks that are not ➖ (`—` when none). Add the IDs of its ⚠️, ❌ and ⏸ tasks after it
+  (`2/4 · ⚠️ B · ⏸ C`).
 - `Waves:` the wave statuses on one line (`1 ✅ · 2 🔄 since <date time> · 3 ⬜`); the 🔄 wave is the running one.
   `none running` when no wave is 🔄.
 - `Ready for review:` the review block of `layout.md`, "Feature review", for every `👀 review` feature, with its
@@ -71,9 +71,13 @@ comes first: the user reads it before anything about waves.
   came from.
 - `Merged, not recorded:` a feature branch merged into `<main>` whose row is not `✅ merged` (the user merged it);
   the next `/wave-run <plan folder>` · `$wave-run <plan folder>` records it.
+- `Parked:` one line per `⏸ parked` feature, `F<k> <title> — morning — I<n>: <essence of the entry>` for each
+  entry its `Waiting for` names (the essence from the entry header); a re-plan by day clears it:
+  `/wave-plan <plan folder>` · `$wave-plan <plan folder>`. Omit the line when no feature is parked.
 - `Last stop:` the last `Stop <code>: … — next: …` line, or `Waiting: task mode <IDs> — next: …`.
-- `Inconsistencies:` a ⚠️/❌ item that names no open entry; an open entry whose items are all ✅ or ➖ (the
-  status check of `layout.md`, "Statuses").
+- `Inconsistencies:` a ⚠️/❌ item that names no open entry; an open entry whose items are all ✅ or ➖; a ⏸ feature
+  that names no open entry as `morning — I<n>`; a ⏸ task of a feature that is not ⏸ (the status check of
+  `layout.md`, "Statuses").
   May run the script read-only on a plan folder of the tracking branch's worktree; otherwise check by reading.
 - `Leftovers:` task branches or worktrees of waves that are not 🔄; feature worktrees of merged features; a
   tracking branch of an archived plan. Give a suggested cleanup command for each, as described below.
@@ -116,7 +120,10 @@ Use the first rule that applies:
 4. A feature `👀 review`: "review `<branch>`, then" and its merge command (see "Suggested commands"). If rule 5 also
    applies, give its command on a second line: a wave waits for a review only when its `Depends on:` names the
    feature (`wave-run` then stops `feature-unmerged`).
-5. The first ⬜ wave whose earlier waves are ✅, ⚠️ or ➖:
+5. The wave on the `next` line of `status_check.py <plan folder> --outcome` when
+   `status_check.py <plan folder> --gate <N>` prints `ok` (both read-only; without Python, the first ⬜ wave
+   whose earlier waves are ✅, ⚠️ or ➖ or hold only unfinished tasks of parked features, `layout.md`,
+   "Parked features"):
    `/wave-run <plan folder> <N>` · `$wave-run <plan folder> <N>`.
 6. Every feature merged: `finished; archived by the last wave-run`, or the suggested archive command if the
    plan is not archived.
