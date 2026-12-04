@@ -9,7 +9,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `unattended-waves-parking` | Unattended wave runs and one-feature re-plans for a night script, parked features, all checked by `status_check.py` | P2, P3, P4 | A (1), B (1), C (1), D (2), E (2) | acceptance tests 1–6 of `solutions/P2-unattended-wave-run.md`, 1–6 of `solutions/P3-parked-features.md` and 1–5 of `solutions/P4-unattended-replan.md` hold; check command green (54 tests OK) | ⬜ | wave 1 | | |
+| F1 | `unattended-waves-parking` | Unattended wave runs and one-feature re-plans for a night script, parked features, all checked by `status_check.py` | P2, P3, P4 | A (1), B (1), C (1), D (2), E (2) | acceptance tests 1–6 of `solutions/P2-unattended-wave-run.md`, 1–6 of `solutions/P3-parked-features.md` and 1–5 of `solutions/P4-unattended-replan.md` hold; check command green (54 tests OK) | ✅ merged | | `feat/back-to-basics-p2/F1-unattended-waves-parking` | ab7e165 |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -17,18 +17,18 @@ Merged: short hash of the merge commit into the main branch.
 
 | Wave | File | Tasks | Status |
 |---|---|---|---|
-| 1 | `waves/w01.md` | A, B, C | ⬜ |
-| 2 | `waves/w02.md` | D, E | ⬜ |
+| 1 | `waves/w01.md` | A, B, C | ✅ |
+| 2 | `waves/w02.md` | D, E | ✅ |
 
 ## Tasks
 
 | ID | Slug | Feature | Wave | Complexity | Status |
 |---|---|---|---|---|---|
-| A | `parked-outcome-gate` | F1 | 1 | medium | ⬜ |
-| B | `wave-run-unattended-form` | F1 | 1 | low | ⬜ |
-| C | `plan-unattended-replan` | F1 | 1 | low | ⬜ |
-| D | `replan-limit-check` | F1 | 2 | medium | ⬜ |
-| E | `layout-parked-status` | F1 | 2 | low | ⬜ |
+| A | `parked-outcome-gate` | F1 | 1 | medium | ✅ |
+| B | `wave-run-unattended-form` | F1 | 1 | low | ✅ |
+| C | `plan-unattended-replan` | F1 | 1 | low | ✅ |
+| D | `replan-limit-check` | F1 | 2 | medium | ✅ |
+| E | `layout-parked-status` | F1 | 2 | low | ✅ |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/back-to-basics-p2` and
