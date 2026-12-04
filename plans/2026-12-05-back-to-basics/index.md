@@ -2,6 +2,26 @@
 
 - Index: `plans/2026-12-05-back-to-basics/index.md` · created 2026-12-05 · base: f15fdae · triaged 2026-12-05 00:28 – (running)
 
+## Overview
+
+| P | Summary | Cluster |
+|---|---|---|
+| P1 | Roll skills, examples, docs, installers back to v2.12.0; re-apply 11 later fixes | skills |
+| P2 | Add an unattended form of `wave-run` that never asks: fixed answer or stop | skills |
+| P3 | Add the feature status `⏸ parked`: skip its tasks, no stops, checked by code | skills |
+| P4 | Add an unattended one-feature re-plan form of `wave-plan` with code-checked limits | skills |
+| P5 | Write the night driver shell script with its config, state, lock, push and tests | night-driver |
+| P6 | The driver writes one morning report that leads with parked features and stops | night-driver |
+| P7 | Triage and planning cut vertical slices; triage prints a night schedule | skills |
+| P8 | README explains the night-run setup; in-session unattended sections go away | night-driver |
+
+## Clusters
+
+| Cluster | Area | Problems |
+|---|---|---|
+| skills | the wave skills under `skills/`, `status_check.py`, examples | P1, P2, P3, P4, P7 |
+| night-driver | a new driver script outside the skills, its tests, the README | P5, P6, P8 |
+
 ## Source list (verbatim)
 
 ### Back to basics: a simple night driver instead of wave-auto
