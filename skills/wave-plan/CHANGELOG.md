@@ -4,7 +4,7 @@ Releases are git tags `vMAJOR.MINOR.PATCH`; the release workflow copies the tag 
 and no other file carries a version. Changes since the last tag go into a line
 `- Unreleased — …` at the top; a release renames it to the tag and date.
 
-- Unreleased — breaking, the next release is v3.0.0. The skills go back to v2.12.0. Removed: `wave-auto` with its
+- v3.0.0 (2026-12-05) — breaking. The skills go back to v2.12.0. Removed: `wave-auto` with its
   navigator; autonomous flow with `wave-run/autonomous.md`, integration branches, `integration/all-features` and
   claim refs; the flow switch and re-plan escalation; the coordinated phases of `wave-triage`; the Codex permission
   profile and model lookup; the split of `layout.md` into `layout-*.md` with `test_layout.py`; example 03 and the
@@ -24,6 +24,14 @@ and no other file carries a version. Changes since the last tag go into a line
   stop, until a re-plan by day moves its unfinished tasks to the end; `wave-plan <plan> replan F<k> unattended
   [max <N>]` re-plans one feature in appended waves only; `status_check.py` gains `--outcome`, `--gate` and
   `--replan`, which the script reads instead of the session's text.
+  New `night/`: a Bash driver `night/run.sh` for a Linux host, started by a systemd timer or cron, runs the next wave
+  of each plan in its queue in a fresh Claude Code session confined by bubblewrap and the sandbox rules of
+  `night/permissions.json`, inside a night window, a time limit per call and a spending cap. It re-plans a failing
+  feature once per night and parks it when it fails again or changes dependency or CI files; it never merges into
+  `main`, pushes only the plans' tracking and feature branches, resumes after a reboot from its journal and git, and
+  writes one morning report per night that starts with what needs the user. README "Night runs on Linux" covers the
+  setup, the queue, the first night and the morning review; the release workflow runs the night tests. Not verified
+  yet: the driver with the real Claude CLI, installed systemd units, and Linux outside WSL.
 - v2.15.0 (2026-11-29) — Codex with approvals works again without the permission profile (a regression of v2.13.0): `wave-auto`
   no longer stops `git-read-only` before trying; a write the sandbox refuses is run again with escalated permissions,
   and Codex subagents get a `Git writes:` prompt line. `git-read-only` is left for a refused escalation or approval
