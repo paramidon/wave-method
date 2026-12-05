@@ -26,7 +26,7 @@ focused and explain the failure they fix.
    python -B -m unittest discover -s night/tests -v
    ```
 
-The night tests need Linux with bash and `flock` (on Windows, use WSL). Real isolation tests also need bubblewrap and `socat`; elsewhere they are skipped.
+The night tests need Linux with bash and `flock` (on Windows, use WSL). Real isolation tests also need bubblewrap and `socat`. Those tests are skipped elsewhere.
 
 ## Releasing
 

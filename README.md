@@ -304,18 +304,18 @@ journalctl -u wave-night.service
 
 ### In the morning
 
-Find the report at `<REPORT_DIR>/<YYYY-MM-DD>.md`; the date is the night's start date. The driver rewrites it at the end of every run, including after a reboot, and prints the same report in the service log.
+The report is saved at `<REPORT_DIR>/<YYYY-MM-DD>.md` using the date the night started. The driver rewrites it at the end of every run, including after a reboot, and prints the same report in the service log.
 
-Read the report from top to bottom:
+Read the report sections in order.
 
-- **Needs you** lists parked features and stops. For each parked feature, review its open problems and night re-plan result, then re-plan it by day with `/wave-plan <plan folder>`. **Stops** lists night-wide stops first, then plans that stopped, calls left open and branches not pushed; fix the cause before continuing.
+- **Needs you** lists parked features and stops. For each parked feature, review its open problems and night re-plan result, then re-plan it by day with `/wave-plan <plan folder>`. **Stops** lists night-wide stops first, then plans that stopped, calls left open and branches not pushed. Fix the cause before continuing.
 - **Ready for review** gives each feature's branch, summary, test steps and merge command. Fetch the branches, follow the test steps, then merge each approved feature.
-- **Did not start** explains which waves remain and why; resolve the cause before the next night.
+- **Did not start** explains which waves remain and why. Resolve the cause before the next night.
 - **Waves that ran** records each call's start and end time, plan, cost and result.
 
 A report with `all queued plans are ready for review` in its title needs no attention. Otherwise, handle the parked features and stops before considering the night complete.
 
-A report excerpt:
+Example excerpt from a report.
 
 ```markdown
 # Night 2026-12-05: needs attention
@@ -334,7 +334,7 @@ A report excerpt:
 - Merge: `/wave-run plans/2026-12-05-first merge F2` · `$wave-run plans/2026-12-05-first merge F2`
 ```
 
-Review from your own clone on the machine where you planned the work. Fetch the night's tracking branch and feature branches into your clone, then fast-forward the tracking worktree:
+Use your own clone on the machine where you planned the work. Replace `<repo>`, `<slug>`, `<plan folder>` and `<k>` with the values for your clone before running these commands. Run the fetch, tracking fast-forward and feature-ref fetch in this order.
 
 ```bash
 git fetch origin
@@ -342,7 +342,7 @@ git -C ../<repo>.worktrees/<slug>-plan merge --ff-only origin/plan/<slug>
 git fetch origin "refs/heads/feat/<slug>/*:refs/heads/feat/<slug>/*"
 ```
 
-Follow **How to test** for each ready feature. Merge approved features with the report's command, for example `/wave-run <plan folder> merge F<k>`. Then push `main` and the tracking branch so the next night can continue:
+Follow **How to test** for each ready feature. Merge approved features with the report's command, for example `/wave-run <plan folder> merge F<k>`. The placeholders stand for the plan folder and feature number. Then push `main` and the tracking branch so the next night can continue.
 
 ```bash
 git push origin main plan/<slug>
