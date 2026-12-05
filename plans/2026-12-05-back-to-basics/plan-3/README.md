@@ -19,7 +19,7 @@ Merged records the short merge hash on main.
 | Wave | File | Tasks | Status |
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, B, C, D | ✅ |
-| 2 | `waves/w02.md` | E, F, G (after E, F) | ⬜ |
+| 2 | `waves/w02.md` | E, F, G (after E, F) | 🔄 since 2026-12-05 04:04 |
 
 ## Tasks
 
@@ -29,9 +29,9 @@ Merged records the short merge hash on main.
 | B | `sync-review-branches` | F1 | 1 | medium | ✅ |
 | C | `persist-night-decisions` | F1 | 1 | medium | ✅ |
 | D | `script-fake-sessions` | F1 | 1 | medium | ✅ |
-| E | `drive-night-queue` | F1 | 2 | medium | ⬜ |
-| F | `install-night-timer` | F1 | 2 | low | ⬜ |
-| G | `verify-night-outcomes` | F1 | 2 | medium | ⬜ |
+| E | `drive-night-queue` | F1 | 2 | medium | 🔄 |
+| F | `install-night-timer` | F1 | 2 | low | 🔄 |
+| G | `verify-night-outcomes` | F1 | 2 | medium | 🔄 |
 
 Files, dependencies and prompts are in the wave files. Status changes are committed on `plan/back-to-basics-p3`.
 F1 is ready for review after wave 2. No wave waits for another feature merge.
