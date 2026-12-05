@@ -8,6 +8,8 @@
 # Equivalent cron entries, with the same explicit config:
 #   0 22 * * *  wave-night  /opt/wave-method/night/run.sh /etc/wave-night/night.conf
 #   @reboot     wave-night  sleep 120 && /opt/wave-method/night/run.sh /etc/wave-night/night.conf
+# cron does not load /etc/wave-night/credentials, so a cron wrapper has to
+# export the credential variable itself, from a private file it reads.
 #
 # Enable it only after the operator has reviewed the config and the queue.
 

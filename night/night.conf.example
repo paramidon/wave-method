@@ -11,15 +11,18 @@
 # sibling folder where wave-run puts feature and plan worktrees. QUEUE is the
 # queue file (see queue.example), STATE_DIR holds the local driver state.
 #
-# PATH is set explicitly, because the systemd service starts with an empty
-# inherited PATH. Put node and the claude CLI in the listed directories.
+# PATH is set explicitly in this config, so the driver never depends on the
+# inherited PATH, even when that PATH is empty. Put node and the claude CLI
+# in the listed directories.
 #
 # CHECK is the offline test command, one quoted argument per array element.
 #
 # MODEL and REPLAN_MODEL are the models for wave tasks and for re-plans.
 # START and END are the local run window (HH:MM). CALL_SECONDS caps one
-# paid call. MAX_TASKS caps the tasks one wave may start. BUDGET_USD caps
-# the spend per run; an empty value disables the dollar cap.
+# paid call. MAX_TASKS caps the new tasks that one re-plan of a feature may
+# add (passed to the re-plan as "max <MAX_TASKS>"). BUDGET_USD is the spending
+# limit for one night, shared by all calls and by restarts within that night;
+# an empty value disables the dollar cap.
 # GUARD_EXTRA is an optional array of extra guard arguments.
 
 REPO=/srv/app
