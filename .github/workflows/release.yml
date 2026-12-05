@@ -39,6 +39,7 @@ jobs:
         run: |
           python skills/wave-plan/scripts/test_status_check.py
           for plan in examples/*/; do python skills/wave-plan/scripts/status_check.py "${plan%/}"; done
+          python -B -m unittest discover -s night/tests -v
 
       - name: Build archives
         run: |
