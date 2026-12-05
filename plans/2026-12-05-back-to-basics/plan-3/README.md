@@ -10,7 +10,7 @@ A feature reaches main after all its tasks are ✅ or ➖, its checks pass and t
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `linux-night-driver` | Run a queue overnight and publish branches for review | P5 | A (1), B (1), C (1), D (1), E (2), F (2), G (2) | Tests 1–6 of `solutions/P5-night-driver.md` pass on Linux, including isolation, reboot and two plans on a bare origin | 👀 review | review | `feat/back-to-basics-p3/F1-linux-night-driver` | |
+| F1 | `linux-night-driver` | Run a queue overnight and publish branches for review | P5 | A (1), B (1), C (1), D (1), E (2), F (2), G (2) | Tests 1–6 of `solutions/P5-night-driver.md` pass on Linux, including isolation, reboot and two plans on a bare origin | ✅ merged | | `feat/back-to-basics-p3/F1-linux-night-driver` | fb48f52 |
 
 Merged records the short merge hash on main.
 
