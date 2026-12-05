@@ -259,7 +259,7 @@ class SessionTests(unittest.TestCase):
         self.assertIn("isolation unavailable", result.stderr)
         self.assertFalse((self.repo / "calls").exists())
 
-    def test_real_linux_containment(self):
+    def require_isolation(self):
         if not shutil.which("bwrap"):
             self.skipTest("bubblewrap is missing")
         test = subprocess.run(["bwrap", "--unshare-user", "--unshare-net",
@@ -267,6 +267,19 @@ class SessionTests(unittest.TestCase):
                               capture_output=True, text=True)
         if test.returncode:
             self.skipTest("user or network namespace unavailable: " + test.stderr.strip())
+
+    def test_real_linux_probe(self):
+        self.require_isolation()
+        if not shutil.which("socat", path=self.system_path):
+            self.skipTest("socat is missing")
+        # Only the Claude CLI and its runtime are doubles: mounts and probed tools are real.
+        self.write(self.tools / "node", "#!/bin/sh\nprintf 'tool version\\n'\n")
+        self.write(self.tools / "python", "#!/bin/sh\nexec python3 \"$@\"\n")
+        result = self.shell("probe_session")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_real_linux_containment(self):
+        self.require_isolation()
         sentinel = self.base / "outside"
         sentinel.write_text("before", encoding="utf-8")
         (self.repo / "escape").symlink_to(sentinel)

@@ -100,6 +100,9 @@ _session_mounts() {
         fi
         session_mounts+=(--bind "$entry" "$entry")
     done
+    # The new root is a writable tmpfs holding the parents of the mounts above, so a
+    # write beside them (also through a project symlink) would succeed. Seal it last.
+    session_mounts+=(--remount-ro /)
 }
 
 _session_box() (
@@ -202,9 +205,10 @@ probe_session() {
             [[ ! -e $sentinel && ! -w $plugin && ! -w $repo/.git/HEAD &&
                ! -w $repo/.git/config && ! -w $repo/.git/refs/heads ]] || exit 1
             git rev-parse --verify refs/heads/main >/dev/null || exit 1
-            for tool in bwrap socat node git python python3; do
+            for tool in bwrap node git python python3; do
                 "$tool" --version >/dev/null || exit 1
             done
+            socat -V >/dev/null || exit 1
             bwrap --unshare-user --unshare-net --ro-bind / / --proc /proc -- /bin/true
         ' bash "$REPO" "$WT" "$ROOT" "$sentinel" >/dev/null 2>&1 ||
         [[ $(<"$sentinel") != sentinel ]]; then
