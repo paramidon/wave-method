@@ -9,7 +9,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `morning-report-guide` | One morning report per night, led by what needs you, and a README guide to the night run | P6, P8 | A (1), C (1), B (2), D (2) | acceptance tests 1–16 of `solutions/P6-morning-report.md` and 1–6 of `solutions/P8-night-setup-guide.md` hold; checker tests and the night suite green on Windows and in Linux | 🔄 in progress | wave 2 | `feat/back-to-basics-p4/F1-morning-report-guide` | |
+| F1 | `morning-report-guide` | One morning report per night, led by what needs you, and a README guide to the night run | P6, P8 | A (1), C (1), B (2), D (2) | acceptance tests 1–16 of `solutions/P6-morning-report.md` and 1–6 of `solutions/P8-night-setup-guide.md` hold; checker tests and the night suite green on Windows and in Linux | 👀 review | review | `feat/back-to-basics-p4/F1-morning-report-guide` | |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -18,7 +18,7 @@ Merged: short hash of the merge commit into the main branch.
 | Wave | File | Tasks | Status |
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, C | ✅ |
-| 2 | `waves/w02.md` | B, D | 🔄 since 2026-12-05 14:36 |
+| 2 | `waves/w02.md` | B, D | ✅ |
 
 ## Tasks
 
@@ -26,8 +26,8 @@ Merged: short hash of the merge commit into the main branch.
 |---|---|---|---|---|---|
 | A | `render-morning-report` | F1 | 1 | medium | ✅ |
 | C | `guide-night-setup` | F1 | 1 | medium | ✅ |
-| B | `wire-report-driver` | F1 | 2 | medium | 🔄 |
-| D | `guide-morning-review` | F1 | 2 | low | 🔄 |
+| B | `wire-report-driver` | F1 | 2 | medium | ✅ |
+| D | `guide-morning-review` | F1 | 2 | low | ✅ |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/back-to-basics-p4` and reach
