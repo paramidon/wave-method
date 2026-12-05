@@ -18,7 +18,7 @@ Merged: short hash of the merge commit into the main branch.
 | Wave | File | Tasks | Status |
 |---|---|---|---|
 | 1 | `waves/w01.md` | A, C | ✅ |
-| 2 | `waves/w02.md` | B, D | ⬜ |
+| 2 | `waves/w02.md` | B, D | 🔄 since 2026-12-05 14:36 |
 
 ## Tasks
 
@@ -26,8 +26,8 @@ Merged: short hash of the merge commit into the main branch.
 |---|---|---|---|---|---|
 | A | `render-morning-report` | F1 | 1 | medium | ✅ |
 | C | `guide-night-setup` | F1 | 1 | medium | ✅ |
-| B | `wire-report-driver` | F1 | 2 | medium | ⬜ |
-| D | `guide-morning-review` | F1 | 2 | low | ⬜ |
+| B | `wire-report-driver` | F1 | 2 | medium | 🔄 |
+| D | `guide-morning-review` | F1 | 2 | low | 🔄 |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/back-to-basics-p4` and reach
