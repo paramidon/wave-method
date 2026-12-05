@@ -30,7 +30,8 @@ and no other file carries a version. Changes since the last tag go into a line
   feature once per night and parks it when it fails again or changes dependency or CI files; it never merges into
   `main`, pushes only the plans' tracking and feature branches, resumes after a reboot from its journal and git, and
   writes one morning report per night that starts with what needs the user. README "Night runs on Linux" covers the
-  setup, the queue, the first night and the morning review; the release workflow runs the night tests. Not verified
+  setup, the queue, the first night and the morning review; the release workflow runs the night tests on Ubuntu 24.04. The driver needs GNU `timeout`: on Ubuntu 26.04, which
+  ships the uutils one, install `coreutils-from-gnu`. Not verified
   yet: the driver with the real Claude CLI, installed systemd units, and Linux outside WSL.
 - v2.15.0 (2026-11-29) — Codex with approvals works again without the permission profile (a regression of v2.13.0): `wave-auto`
   no longer stops `git-read-only` before trying; a write the sandbox refuses is run again with escalated permissions,

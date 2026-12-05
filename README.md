@@ -184,6 +184,8 @@ or safety error.
 
 - A Linux host, such as a Raspberry Pi with a 64-bit OS, and a dedicated unprivileged account `wave-night` without sudo rights.
 - Bash, Git, `python3` and `python`, GNU `timeout`, `flock`, bubblewrap (`bwrap`), `socat`, `node` and the native Claude Code CLI (`claude`).
+  Ubuntu 26.04 ships the uutils `timeout`, which the driver refuses; install GNU coreutils there with
+  `sudo apt install coreutils-from-gnu`.
 - Unprivileged user namespaces. The driver refuses to run if an AppArmor or sysctl rule blocks them. On Ubuntu 24.04,
   check `kernel.apparmor_restrict_unprivileged_userns` if AppArmor blocks the driver.
 - An `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` in the root-owned `/etc/wave-night/credentials` file with mode `0600`.

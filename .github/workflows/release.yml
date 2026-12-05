@@ -14,7 +14,9 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 ships GNU coreutils; ubuntu-latest (26.04) ships the uutils
+    # timeout, which the night driver refuses.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
