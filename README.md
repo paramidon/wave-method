@@ -302,7 +302,53 @@ journalctl -u wave-night.service
    systemctl enable --now wave-night.timer
    ```
 
-The next subsection describes the morning report and review.
+### In the morning
+
+The report is saved at `<REPORT_DIR>/<YYYY-MM-DD>.md` using the date the night started. The driver rewrites it at the end of every run, including after a reboot, and prints the same report in the service log.
+
+Read the report sections in order.
+
+- **Needs you** lists parked features and stops. For each parked feature, review its open problems and night re-plan result, then re-plan it by day with `/wave-plan <plan folder>`. **Stops** lists night-wide stops first, then plans that stopped, calls left open and branches not pushed. Fix the cause before continuing.
+- **Ready for review** gives each feature's branch, summary, test steps and merge command. Fetch the branches, follow the test steps, then merge each approved feature.
+- **Did not start** explains which waves remain and why. Resolve the cause before the next night.
+- **Waves that ran** records each call's start and end time, plan, cost and result.
+
+A report with `all queued plans are ready for review` in its title needs no attention. Otherwise, handle the parked features and stops before considering the night complete.
+
+Example excerpt from a report.
+
+```markdown
+# Night 2026-12-05: needs attention
+- **F1 · First feature** · `plans/2026-12-05-first` — parked at 22:41: still failing after tonight's re-plan (I2)
+  - Open problems: I2 — check fails
+  - Night re-plan 22:15–22:21 for I1: verified; still open after it: I2
+  - Branch: `feat/first/F1-feature-1` · pushed tonight
+  - Next: `/wave-plan plans/2026-12-05-first` · `$wave-plan plans/2026-12-05-first`
+### F2 · Second feature · `plans/2026-12-05-first`
+- Branch: `feat/first/F2-feature-2` · pushed tonight · ready since 2026-12-05 22:30
+- The second check now passes.
+- How to test:
+  1. Open the review.
+  2. Run the second check.
+- Worth a look: Check the first input.
+- Merge: `/wave-run plans/2026-12-05-first merge F2` · `$wave-run plans/2026-12-05-first merge F2`
+```
+
+Use your own clone on the machine where you planned the work. Replace `<repo>`, `<slug>`, `<plan folder>` and `<k>` with the values for your clone before running these commands. Run the fetch, tracking fast-forward and feature-ref fetch in this order.
+
+```bash
+git fetch origin
+git -C ../<repo>.worktrees/<slug>-plan merge --ff-only origin/plan/<slug>
+git fetch origin "refs/heads/feat/<slug>/*:refs/heads/feat/<slug>/*"
+```
+
+Follow **How to test** for each ready feature. Merge approved features with the report's command, for example `/wave-run <plan folder> merge F<k>`. The placeholders stand for the plan folder and feature number. Then push `main` and the tracking branch so the next night can continue.
+
+```bash
+git push origin main plan/<slug>
+```
+
+For a parked feature, re-plan it by day with `/wave-plan <plan folder>`, merge and push as above, and leave the plan in the queue. The next night will continue with its new waves.
 
 ## Is this another SDLC?
 
