@@ -23,7 +23,10 @@ focused and explain the failure they fix.
    python skills/wave-plan/scripts/test_status_check.py
    python skills/wave-plan/scripts/status_check.py examples/01-greenfield-todo-cli
    git diff --check
+   python -B -m unittest discover -s night/tests -v
    ```
+
+The night tests need Linux with bash and `flock` (on Windows, use WSL). Real isolation tests also need bubblewrap and `socat`; elsewhere they are skipped.
 
 ## Releasing
 
