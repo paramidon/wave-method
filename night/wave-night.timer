@@ -1,0 +1,26 @@
+# systemd timer for wave-night.service (example, see wave-night.service).
+#
+# Starts the driver every night at 22:00 local time. OnBootSec=2min starts
+# it two minutes after boot, so a night that began while the host was down
+# still gets its run. Persistent=true runs a missed calendar start after
+# the host comes back up.
+#
+# Equivalent cron entries, with the same explicit config:
+#   0 22 * * *  wave-night  /opt/wave-method/night/run.sh /etc/wave-night/night.conf
+#   @reboot     wave-night  sleep 120 && /opt/wave-method/night/run.sh /etc/wave-night/night.conf
+# cron does not load /etc/wave-night/credentials, so a cron wrapper has to
+# export the credential variable itself, from a private file it reads.
+#
+# Enable it only after the operator has reviewed the config and the queue.
+
+[Unit]
+Description=Start the wave-night driver at 22:00 and after boot
+
+[Timer]
+OnCalendar=*-*-* 22:00:00
+OnBootSec=2min
+Persistent=true
+Unit=wave-night.service
+
+[Install]
+WantedBy=timers.target
