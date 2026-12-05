@@ -9,7 +9,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `morning-report-guide` | One morning report per night, led by what needs you, and a README guide to the night run | P6, P8 | A (1), C (1), B (2), D (2) | acceptance tests 1–16 of `solutions/P6-morning-report.md` and 1–6 of `solutions/P8-night-setup-guide.md` hold; checker tests and the night suite green on Windows and in Linux | 👀 review | review | `feat/back-to-basics-p4/F1-morning-report-guide` | |
+| F1 | `morning-report-guide` | One morning report per night, led by what needs you, and a README guide to the night run | P6, P8 | A (1), C (1), B (2), D (2) | acceptance tests 1–16 of `solutions/P6-morning-report.md` and 1–6 of `solutions/P8-night-setup-guide.md` hold; checker tests and the night suite green on Windows and in Linux | ✅ merged | | `feat/back-to-basics-p4/F1-morning-report-guide` | 80b97c6 |
 
 Merged: short hash of the merge commit into the main branch.
 
