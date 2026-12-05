@@ -1,0 +1,12 @@
+# Example queue for the wave-night driver. Plans run in file order.
+#
+# One entry per line, repository-relative:
+#   plans/<YYYY-MM-DD>-<slug>
+#   plans/<YYYY-MM-DD>-<slug>/plan-<N>
+# Slugs use lowercase letters, digits and hyphens only; no spaces, no
+# absolute paths, no ".." components. Two entries with the same slug are
+# rejected. Blank lines and whole-line comments starting with # are ignored.
+# Save the file as UTF-8. The two entries below are examples: replace them
+# with plans that exist in the project.
+plans/2026-12-05-back-to-basics/plan-3
+plans/2026-12-06-example-cleanup

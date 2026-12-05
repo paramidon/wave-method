@@ -1,0 +1,37 @@
+# Example operator config for the wave-night driver.
+#
+# Copy this file outside the writable trees (for example to
+# /etc/wave-night/night.conf), set the paths for this host and run:
+#   bash /opt/wave-method/night/run.sh /etc/wave-night/night.conf
+#
+# run.sh sources this file as trusted Bash. Keep it free of secrets: API
+# credentials belong in the private EnvironmentFile of the systemd service.
+#
+# REPO is the project clone the driver works in. WT is REPO.worktrees, the
+# sibling folder where wave-run puts feature and plan worktrees. QUEUE is the
+# queue file (see queue.example), STATE_DIR holds the local driver state.
+#
+# PATH is set explicitly, because the systemd service starts with an empty
+# inherited PATH. Put node and the claude CLI in the listed directories.
+#
+# CHECK is the offline test command, one quoted argument per array element.
+#
+# MODEL and REPLAN_MODEL are the models for wave tasks and for re-plans.
+# START and END are the local run window (HH:MM). CALL_SECONDS caps one
+# paid call. MAX_TASKS caps the tasks one wave may start. BUDGET_USD caps
+# the spend per run; an empty value disables the dollar cap.
+# GUARD_EXTRA is an optional array of extra guard arguments.
+
+REPO=/srv/app
+QUEUE=/etc/wave-night/queue
+STATE_DIR=/var/lib/wave-night/app
+PATH=/opt/node/bin:/opt/claude/bin:/usr/local/bin:/usr/bin:/bin
+CHECK=(python -m unittest discover)
+MODEL=sonnet
+REPLAN_MODEL=opus
+START=22:00
+END=06:00
+CALL_SECONDS=3600
+MAX_TASKS=3
+BUDGET_USD=10.00
+GUARD_EXTRA=()

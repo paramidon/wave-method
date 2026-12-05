@@ -1,0 +1,45 @@
+# systemd system service for the wave-night driver (one run per start).
+#
+# Example unit: copy it to /etc/systemd/system/ on the host after review.
+# The repository does not install, enable or start it.
+#
+# Host requirements:
+# - an unprivileged system user wave-night (no login shell, no home
+#   directory) owns STATE_DIR and the worktree folder WT from the config;
+# - the plugin clone is at /opt/wave-method and the config at
+#   /etc/wave-night/night.conf (paths match night.conf.example);
+# - /etc/wave-night/credentials is readable only by root and wave-night
+#   (mode 0600) and holds the credential variables the claude CLI reads;
+#   systemd loads it before dropping privileges, so the file is never
+#   part of the config or the queue;
+# - the driver isolates each paid call with bwrap, which needs unprivileged
+#   user namespaces (kernel.unprivileged_userns_clone=1 where that sysctl
+#   exists, and no AppArmor or sysctl rule that blocks them). Without them
+#   the driver refuses to run.
+#
+# No shell profile is read: the unit starts run.sh directly, and run.sh sets
+# PATH from the config. The journal receives all output; read it with
+#   journalctl -u wave-night.service
+#
+# The timer wave-night.timer starts this unit. The driver itself enforces the
+# run window (START and END in the config), so an early start only waits.
+
+[Unit]
+Description=Run queued wave-method plans overnight (wave-night driver)
+Documentation=file:///opt/wave-method/night/
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=wave-night
+Group=wave-night
+WorkingDirectory=/opt/wave-method
+ExecStart=/opt/wave-method/night/run.sh /etc/wave-night/night.conf
+EnvironmentFile=/etc/wave-night/credentials
+NoNewPrivileges=yes
+KillMode=control-group
+TimeoutStartSec=infinity
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=wave-night
