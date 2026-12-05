@@ -29,6 +29,10 @@
 REPO=/srv/app
 QUEUE=/etc/wave-night/queue
 STATE_DIR=/var/lib/wave-night/app
+# A writable NAS directory for wave-night, one per config. Only the driver
+# sees it and writes the report, which is never committed. Leave it empty
+# to write the report only to the log.
+REPORT_DIR=/mnt/nas/wave-night/app
 PATH=/opt/node/bin:/opt/claude/bin:/usr/local/bin:/usr/bin:/bin
 CHECK=(python -m unittest discover)
 MODEL=sonnet

@@ -67,8 +67,8 @@ class ServiceExampleTests(unittest.TestCase):
         self.assertEqual((timer["Unit"], timer["Persistent"], timer["OnBootSec"]),
                          (SERVICE.name, "true", "2min"))
         self.assertLessEqual(
-            {"REPO", "QUEUE", "STATE_DIR", "PATH", "CHECK", "MODEL", "REPLAN_MODEL", "START", "END",
-             "CALL_SECONDS", "MAX_TASKS", "BUDGET_USD", "GUARD_EXTRA"}, config.keys(),
+            {"REPO", "QUEUE", "STATE_DIR", "REPORT_DIR", "PATH", "CHECK", "MODEL", "REPLAN_MODEL",
+             "START", "END", "CALL_SECONDS", "MAX_TASKS", "BUDGET_USD", "GUARD_EXTRA"}, config.keys(),
         )
 
 
@@ -227,22 +227,47 @@ class NightTests(_DriverFixture):
     # Acceptance test 4 and its variants.
 
     def test_two_plans(self):
+        self.report_dir = self.root / "reports"
+        self.report_dir.mkdir()
+        self.configure(REPORT_DIR=shlex.quote(str(self.report_dir)))
         self.script(self.five_calls())
-        self.assert_parked_night(self.drive())
+        result = self.drive()
+        self.assert_parked_night(result)
+        self.assertTrue(any(line.startswith("night report: # Night ") for line in result.stderr.splitlines()))
         self.assertEqual([argv[3] for argv in self.argv()], ["sonnet", "opus", "sonnet", "sonnet", "sonnet"])
         self.assertEqual([row[0] for row in self.decisions()], [
             "init", "begin-wave", "cost", "end-wave", "begin-replan", "cost", "end-replan",
             "begin-wave", "cost", "end-wave", "begin-wave", "cost", "end-wave", "park", "finish",
             "begin-wave", "cost", "end-wave", "finish",
         ])
+        [journal] = self.state_dir.glob("*.tsv")
+        report = self.report_dir / journal.with_suffix(".md").name
+        self.assertEqual(list(self.report_dir.iterdir()), [report])
+        lines = report.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(lines[0], f"# Night {journal.stem}: needs attention")
+        self.assertEqual(next(line for line in lines if line.startswith("## ")), "## Needs you")
+        first_item = next(line for line in lines[lines.index("## Needs you"):] if line.startswith("- "))
+        self.assertIn("**F1 ", first_item)
+        self.assertIn(f"`{self.first}`", first_item)
+        self.assertIn("I2", first_item)
+        review = lines[lines.index("## Ready for review"):lines.index("## Did not start")]
+        for feature, folder in (("F2", self.first), ("F1", self.second)):
+            self.assertTrue(any(line.startswith(f"### {feature} ") and line.endswith(f"`{folder}`")
+                                for line in review), review)
+
         result = self.assert_restart_changes_nothing(1)
         self.assertIn(f"{self.first}: parked F1:", result.stderr)
+        self.assertEqual(list(self.report_dir.iterdir()), [report])
+        self.assertEqual(report.read_text(encoding="utf-8").splitlines()[0], lines[0])
 
     def test_two_plans_succeed_when_started_as_the_service_examples_show(self):
         """The fix closes I1. Only host paths, the check and the window differ from the examples."""
         self.conf.write_text(CONFIG_EXAMPLE.read_text(encoding="utf-8"), encoding="utf-8")
+        self.report_dir = self.root / "reports"
+        self.report_dir.mkdir()
         self.configure(REPO=shlex.quote(str(self.repo)), QUEUE=shlex.quote(str(self.queue)),
                        STATE_DIR=shlex.quote(str(self.state_dir)), PATH=shlex.quote(self.path),
+                       REPORT_DIR=shlex.quote(str(self.report_dir)),
                        CHECK="(git status --porcelain)")
         self.script([self.wave_1(), self.replan(), self.wave_2(), self.wave_3_closes(), self.second_wave()])
         program, config = assignments(SERVICE)["ExecStart"].split()
@@ -277,6 +302,23 @@ class NightTests(_DriverFixture):
         self.assert_origin()
         self.assert_no_live_call()
         self.assert_restart_changes_nothing(0)
+        [journal] = self.state_dir.glob("*.tsv")
+        [report] = self.report_dir.iterdir()
+        self.assertEqual(report.name, journal.with_suffix(".md").name)
+        self.assertEqual(report.read_text(encoding="utf-8").splitlines()[0],
+                         f"# Night {journal.stem}: all queued plans are ready for review")
+
+    def test_missing_report_directory_turns_success_into_attention(self):
+        self.report_dir = self.root / "reports"
+        self.configure(REPORT_DIR=shlex.quote(str(self.report_dir)))
+        self.script([self.wave_1(), self.replan(), self.wave_2(), self.wave_3_closes(), self.second_wave()])
+        result = self.drive()
+        self.assert_exit(result, 1)
+        self.assertIn("the morning report could not be written", result.stderr)
+        [journal] = self.state_dir.glob("*.tsv")
+        self.assertIn(f"night report: # Night {journal.stem}: all queued plans are ready for review",
+                      result.stderr)
+        self.assertFalse(self.report_dir.exists())
 
     def test_two_plans_when_the_fix_wave_records_a_stop(self):
         """A recorded stop ends its plan despite a cheerful result, and the queue goes on."""

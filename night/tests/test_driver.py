@@ -356,6 +356,35 @@ class DriverTests(RepoCase):
                 self.assertEqual(self.calls.read_text(encoding="utf-8"), "")
                 self.assertEqual(list(self.state_dir.iterdir()), [])
 
+    def test_report_directory_must_be_separate_from_repo(self):
+        self.plan("solo")
+        self.script([])
+        self.report_dir = self.repo / "reports"
+        self.report_dir.mkdir()
+        self.configure(REPORT_DIR=shlex.quote(str(self.report_dir)))
+        result = self.drive()
+        self.assert_exit(result, 2)
+        self.assertIn("must be separate locations", result.stderr)
+        self.assertEqual(self.prompts(), [])
+        self.assertEqual(list(self.report_dir.iterdir()), [])
+
+    def test_failed_isolation_preflight_writes_the_morning_report(self):
+        self.plan("solo")
+        self.script([])
+        self.report_dir = self.root / "reports"
+        self.report_dir.mkdir()
+        self.configure(REPORT_DIR=shlex.quote(str(self.report_dir)))
+        self.refuse.touch()
+        result = self.drive(PATH="")
+        self.assert_exit(result, 2)
+        self.assertIn("isolation unavailable", result.stderr)
+        self.assertEqual(self.prompts(), [])
+        [report] = self.report_dir.glob("*.md")
+        lines = report.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(lines[0], f"# Night {report.stem}: stopped for safety")
+        stops = lines[lines.index("### Stops"):lines.index("## Ready for review")]
+        self.assertTrue(any("preflight failed; no model call was made" in line for line in stops), stops)
+
     def test_two_queue_entries_with_one_slug_are_refused(self):
         folder = self.plan("solo")
         copy = "plans/2026-01-02-solo-again"
@@ -380,6 +409,19 @@ class DriverTests(RepoCase):
         self.assertIn("outside the night window", result.stderr)
         self.assertEqual(self.calls.read_text(encoding="utf-8"), "")
         self.assertEqual(list(self.state_dir.iterdir()), [])
+
+    def test_closed_window_writes_no_morning_report(self):
+        self.plan("solo")
+        self.script([])
+        self.report_dir = self.root / "reports"
+        self.report_dir.mkdir()
+        self.configure(REPORT_DIR=shlex.quote(str(self.report_dir)))
+        self.window(2, 3)
+        result = self.drive()
+        self.assert_exit(result, 0)
+        self.assertIn("outside the night window", result.stderr)
+        self.assertEqual(self.prompts(), [])
+        self.assertEqual(list(self.report_dir.iterdir()), [])
 
     # Lock, restart and recovery
 

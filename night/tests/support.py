@@ -62,6 +62,7 @@ class RepoCase(unittest.TestCase):
             f"REPO={shlex.quote(str(self.repo))}\n"
             f"QUEUE={shlex.quote(str(self.queue))}\n"
             f"STATE_DIR={shlex.quote(str(self.state_dir))}\n"
+            "REPORT_DIR=\n"
             f"PATH={shlex.quote(self.path)}\n"
             "CHECK=(git status --porcelain)\n"
             "MODEL=sonnet\n"

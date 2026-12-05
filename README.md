@@ -16,6 +16,7 @@ one stopped.
 
 - [Install](#install)
 - [Quick start](#quick-start)
+- [Night runs on Linux](#night-runs-on-linux)
 - [Is this another SDLC?](#is-this-another-sdlc)
 - [How it works](#how-it-works)
 - [Requirements](#requirements)
@@ -156,6 +157,199 @@ for a merge until the next day.
   waves, a contract between them, design files with acceptance tests.
 - [`02-bugfix-batch`](examples/02-bugfix-batch/) — three small fixes in an existing app: one wave, three features.
 
+## Night runs on Linux
+
+### What runs at night
+
+On a Raspberry Pi or another Linux host, systemd or cron starts the Bash driver [`night/run.sh`](night/run.sh).
+It takes plans in queue order and runs each next wave in a fresh, confined session.
+
+```bash
+claude -p "/wave-method:wave-run <plan folder> <N> unattended"
+claude -p "/wave-method:wave-plan <plan folder> replan F<k> unattended max <MAX_TASKS>"
+```
+
+The driver can re-plan a feature with new problems once per night. If it fails again, the driver parks it
+and continues with the other features.
+
+Triage and plan by day, then merge the plan into `main` and push `main` to `origin`. The driver reads queued
+plans from that branch. At the end it pushes only the plans' tracking and feature branches to `origin`.
+The driver never merges into `main`. You review and merge in the morning.
+
+Exit code `0` means all plans are ready for review or the window is closed. Code `1` means the run needs your
+attention after a park, stop, skip, failed push or interruption. Code `2` means a configuration, preflight, lock
+or safety error.
+
+### What you need
+
+- A Linux host, such as a Raspberry Pi with a 64-bit OS, and a dedicated unprivileged account `wave-night` without sudo rights.
+- Bash, Git, `python3` and `python`, GNU `timeout`, `flock`, bubblewrap (`bwrap`), `socat`, `node` and the native Claude Code CLI (`claude`).
+- Unprivileged user namespaces. The driver refuses to run if an AppArmor or sysctl rule blocks them. On Ubuntu 24.04,
+  check `kernel.apparmor_restrict_unprivileged_userns` if AppArmor blocks the driver.
+- An `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` in the root-owned `/etc/wave-night/credentials` file with mode `0600`.
+  systemd loads it through `EnvironmentFile`. Keep the credential out of the config and queue.
+- All tools required by your project's check installed in advance. Night sessions cannot install packages.
+
+### Install
+
+1. As root, clone wave-method to `/opt/wave-method` and keep it writable only by root. The driver loads the skills
+   with `--plugin-dir` from this clone, keeping the driver, skills and `status_check.py` on the same version.
+   Update the clone by day.
+
+   ```bash
+   git clone https://github.com/paramidon/wave-method.git /opt/wave-method
+   git -C /opt/wave-method pull
+   ```
+
+2. Clone your project for `wave-night` at a path such as `/srv/app`. Check out `main` and keep `origin` as the only
+   remote. Configure a push URL that works without a password prompt, using the account's SSH key or credential helper.
+   The driver uses the sibling folder `/srv/app.worktrees`. Give `wave-night` ownership of both folders.
+3. Create `/etc/wave-night/` with `night.conf` from [`night.conf.example`](night/night.conf.example), `queue` from
+   [`queue.example`](night/queue.example) and the private `credentials` file. Create the state folder
+   `/var/lib/wave-night/app` and give `wave-night` ownership. If saving reports to a folder, create it and give
+   `wave-night` write access.
+4. Install the example systemd units as root. Enable the timer after the First night steps below.
+
+   ```bash
+   cp /opt/wave-method/night/wave-night.{service,timer} /etc/systemd/system/
+   systemctl daemon-reload
+   ```
+
+### Config
+
+The driver sources `night.conf` as trusted Bash. Keep it free of secrets. Use absolute paths for the project clone,
+its worktrees folder, the wave-method clone, the queue and config files, and the state and report folders. Keep these locations separate with no nesting.
+
+| Field | Meaning |
+|---|---|
+| `REPO` | Project clone the driver works in |
+| `QUEUE` | Queue file |
+| `STATE_DIR` | Local folder for night journals, one `<YYYY-MM-DD>.tsv` per night |
+| `REPORT_DIR` | Folder for morning reports, one `<YYYY-MM-DD>.md` per night. If empty, the report goes only to the service log. |
+| `PATH` | The only PATH the driver and its sessions use |
+| `CHECK` | Offline project check as a Bash array, one argument per element |
+| `MODEL`, `REPLAN_MODEL` | Models for waves and for the night re-plan |
+| `START`, `END` | Local night window in `HH:MM`. Calls only start within the window. |
+| `CALL_SECONDS` | Time limit for one call |
+| `MAX_TASKS` | Maximum new tasks per night re-plan, default `3` |
+| `BUDGET_USD` | Spending cap for one night, shared by all calls and restarts. An empty value disables the cap. |
+| `GUARD_EXTRA` | Extra file globs whose changes park a feature, in addition to dependency and CI files |
+
+### PATH
+
+The service reads no shell profile, so a Node version manager set up in `~/.bashrc` is invisible to it.
+Put the directories for `node` and `claude` in the config's `PATH`.
+
+```bash
+PATH=/home/wave-night/.nvm/versions/node/v22.11.0/bin:/opt/claude/bin:/usr/local/bin:/usr/bin:/bin
+```
+
+Use absolute, nonempty entries outside the project and its worktrees. The driver checks its executables at
+startup. If Node is missing, it prints `missing required executable: node (PATH=...)` and exits with code `2`
+without making a model call.
+
+### Permissions
+
+Bubblewrap limits project changes to the project and its worktrees. The wave-method clone, system and tools in `PATH`
+are read-only. Home folders, other projects, NAS data, state, reports and the credentials file stay outside the session.
+
+Claude Code runs with its sandbox enabled and the rules in [`night/permissions.json`](night/permissions.json).
+It can read, edit, use local Git commands and run the plan checker and offline project check. The rules deny Git push,
+fetch and pull, privilege tools, package managers, `curl`, `wget`, `ssh`, WebFetch and WebSearch. Permission bypass is disabled.
+
+After each wave, changes to dependency or CI files such as `package.json`, lockfiles or `.github/workflows/`,
+or files matching `GUARD_EXTRA`, park the feature. The driver pushes branches and writes the state and report.
+
+### Queue
+
+Edit the [queue](night/queue.example) by day. List one repository-relative plan folder per line, such as
+`plans/<date>-<slug>` or `plans/<date>-<topic>/plan-<K>`. Blank lines and whole-line `#` comments are ignored.
+A malformed line stops the night before any call. Changing the config or queue during a night stops its next start.
+
+### Timer
+
+The [example timer](night/wave-night.timer) starts the [service](night/wave-night.service) at 22:00 local time
+and two minutes after boot. The driver enforces `START` and `END`. A restart in the same night resumes from
+saved state and Git without repeating a finished wave. For cron, use the two entries in the timer comments.
+Cron does not load the credentials file, so its wrapper must read the private file and export the credential.
+
+```bash
+journalctl -u wave-night.service
+```
+
+### First night
+
+1. Run the night tests as `wave-night`. They use a stand-in Claude CLI and make no paid calls. The output names
+   any real isolation tests skipped for missing bubblewrap or `socat`.
+
+   ```bash
+   cd /opt/wave-method
+   python3 -B -m unittest discover -s night/tests -v
+   ```
+
+2. Start the service manually as root outside the configured window. The log should say
+   `outside the night window ...; nothing launched`.
+
+   ```bash
+   systemctl start wave-night.service
+   ```
+
+3. Watch the first real run with one short plan and a small `BUDGET_USD`, such as `1.00`. Start the service
+   manually inside the window, then read the log and report. The real Claude CLI has yet to be tested under these
+   settings. After the first night, enable the timer as root.
+
+   ```bash
+   systemctl enable --now wave-night.timer
+   ```
+
+### In the morning
+
+The report is saved at `<REPORT_DIR>/<YYYY-MM-DD>.md` using the date the night started. The driver rewrites it at the end of every run, including after a reboot, and prints the same report in the service log.
+
+Read the report sections in order.
+
+- **Needs you** lists parked features and stops. For each parked feature, review its open problems and night re-plan result, then re-plan it by day with `/wave-plan <plan folder>`. **Stops** lists night-wide stops first, then plans that stopped, calls left open and branches not pushed. Fix the cause before continuing.
+- **Ready for review** gives each feature's branch, summary, test steps and merge command. Fetch the branches, follow the test steps, then merge each approved feature.
+- **Did not start** explains which waves remain and why. Resolve the cause before the next night.
+- **Waves that ran** records each call's start and end time, plan, cost and result.
+
+A report with `all queued plans are ready for review` in its title needs no attention. Otherwise, handle the parked features and stops before considering the night complete.
+
+Example excerpt from a report.
+
+```markdown
+# Night 2026-12-05: needs attention
+- **F1 · First feature** · `plans/2026-12-05-first` — parked at 22:41: still failing after tonight's re-plan (I2)
+  - Open problems: I2 — check fails
+  - Night re-plan 22:15–22:21 for I1: verified; still open after it: I2
+  - Branch: `feat/first/F1-feature-1` · pushed tonight
+  - Next: `/wave-plan plans/2026-12-05-first` · `$wave-plan plans/2026-12-05-first`
+### F2 · Second feature · `plans/2026-12-05-first`
+- Branch: `feat/first/F2-feature-2` · pushed tonight · ready since 2026-12-05 22:30
+- The second check now passes.
+- How to test:
+  1. Open the review.
+  2. Run the second check.
+- Worth a look: Check the first input.
+- Merge: `/wave-run plans/2026-12-05-first merge F2` · `$wave-run plans/2026-12-05-first merge F2`
+```
+
+Use your own clone on the machine where you planned the work. Replace `<repo>`, `<slug>`, `<plan folder>` and `<k>` with the values for your clone before running these commands. Run the fetch, tracking fast-forward and feature-ref fetch in this order.
+
+```bash
+git fetch origin
+git -C ../<repo>.worktrees/<slug>-plan merge --ff-only origin/plan/<slug>
+git fetch origin "refs/heads/feat/<slug>/*:refs/heads/feat/<slug>/*"
+```
+
+Follow **How to test** for each ready feature. Merge approved features with the report's command, for example `/wave-run <plan folder> merge F<k>`. The placeholders stand for the plan folder and feature number. Then push `main` and the tracking branch so the next night can continue.
+
+```bash
+git push origin main plan/<slug>
+```
+
+For a parked feature, re-plan it by day with `/wave-plan <plan folder>`, merge and push as above, and leave the plan in the queue. The next night will continue with its new waves.
+
 ## Is this another SDLC?
 
 No. A software development life cycle (waterfall, Scrum, Kanban, or an agent framework with "analyst", "architect"
@@ -238,6 +432,7 @@ Finished plans move to `plans/archive/`.
 - **Python 3.9+** (optional) for the status-check script `wave-plan/scripts/status_check.py`; without Python the
   same check is done by reading.
 - A **check command** for your project (build + tests). Every task prompt names it; merges depend on it.
+- Linux, Bash and the tools in [Night runs on Linux](#night-runs-on-linux) for night runs only. The skills are cross-platform.
 
 ## When to use it
 
@@ -269,7 +464,7 @@ The skills follow these rules on every run:
 - Your uncommitted work in the main checkout is never staged, unstaged, stashed or reset. If it blocks a merge (a
   staged change, or an edit to a file the feature also changes), the skill tells you why and waits, or leaves the
   feature for a later `/wave-run <plan> merge <F-ID>`.
-- Nothing is ever pushed.
+- The skills never push. The night driver pushes only the plans' tracking and feature branches, never `main`.
 - A task never runs on a model below its tier.
 - A wave in progress is a lock: no re-plan or second wave of the same plan starts until it finishes.
 - Every stop prints a stop code and the next command.
@@ -289,6 +484,7 @@ agents load them as usual, and the planner takes them into account when it write
 
 ## Limitations
 
+- The night driver runs only on Linux. It has been tested with a stand-in Claude CLI and in WSL. Watch the first night.
 - **Experimental.** Tested so far on one Java project with Claude Code and Codex on Windows.
 - **Model names** in the tier table are examples; adjust them to the models you have.
 - **Codex runs only `low` tasks.** Codex does not tell a session which model it runs on, so a task session there
