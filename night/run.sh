@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run queued wave plans overnight: bash night/run.sh /absolute/night.conf
 # Exit 0: every queued plan is ready for review, or the night window is closed.
-# Exit 1: a plan needs attention, or a signal interrupted the run.
+# Exit 1: a plan needs attention, the report failed, or a signal interrupted the run.
 # Exit 2: configuration, preflight, lock or global safety error.
 
 set -uo pipefail
@@ -17,14 +17,20 @@ ROOT=$(cd -P -- "$source_dir/.." && pwd -P) || exit 2
 NIGHT=$ROOT/night
 CHECKER=$ROOT/skills/wave-plan/scripts/status_check.py
 
+REPORT_READY=''
+
 note() { printf 'night: %s\n' "$*" >&2; }
-die() { note "$*"; exit 2; }
+die() {
+    note "$*"
+    [[ -z $REPORT_READY ]] || report_night 2 "the night stopped: $*"
+    exit 2
+}
 
 if (( $# != 1 )) || [[ $1 != /* ]]; then die 'usage: bash night/run.sh /absolute/night.conf'; fi
 CONF=$1
 [[ -f $CONF && -r $CONF ]] || die "cannot read config: $CONF"
-unset REPO QUEUE STATE_DIR PATH CHECK MODEL REPLAN_MODEL START END CALL_SECONDS
-MAX_TASKS=3 BUDGET_USD='' GUARD_EXTRA=()
+unset REPO QUEUE STATE_DIR REPORT_DIR PATH CHECK MODEL REPLAN_MODEL START END CALL_SECONDS
+MAX_TASKS=3 BUDGET_USD='' REPORT_DIR='' GUARD_EXTRA=()
 # shellcheck source=/dev/null
 source "$CONF" || die "cannot load config: $CONF"
 set +e -uo pipefail
@@ -121,6 +127,15 @@ validate_locations() {
     WT=$REPO.worktrees
     if [[ -e $WT || -L $WT ]]; then
         [[ -d $WT ]] && canonical "$WT" || die "worktree directory must be canonical: $WT"
+    fi
+    if [[ -n $REPORT_DIR ]]; then
+        [[ $REPORT_DIR == /* && $REPORT_DIR != / && $REPORT_DIR != */ ]] ||
+            die "REPORT_DIR must be an absolute directory path: $REPORT_DIR"
+        if [[ -e $REPORT_DIR || -L $REPORT_DIR ]]; then
+            [[ -d $REPORT_DIR ]] && canonical "$REPORT_DIR" ||
+                die "REPORT_DIR must be a canonical directory: $REPORT_DIR"
+        fi
+        locations+=(REPORT_DIR)
     fi
     for name in "${locations[@]}"; do
         for other in "${locations[@]}"; do
@@ -910,6 +925,26 @@ summarize() {
     if (( ${#FOLDERS[@]} == 0 )); then note 'the queue is empty'; else note 'all queued plans are ready for review'; fi
 }
 
+# Render the whole night's report, write it to REPORT_DIR and copy it into the log.
+# Returns nonzero when the report could not be rendered or written.
+report_night() {
+    local code=$1 folder text line status
+    local -a args=(--journal "$STATE" --night "$night_date" --window "$START-$END"
+                   --repo "$REPO" --exit "$code")
+    shift
+    [[ -z $BUDGET_USD ]] || args+=(--budget "$BUDGET_USD")
+    [[ -z $REPORT_DIR ]] || args+=(--out "$REPORT_DIR/$night_date.md")
+    for folder in "${FOLDERS[@]}"; do
+        args+=(--plan "$folder" "${SLUGS[$folder]-${MAIN_SLUGS[$folder]--}}")
+    done
+    for line in "$@"; do args+=(--note "$line"); done
+    text=$(timeout -k 5s 120s python3 -I "$NIGHT/report.py" "${args[@]}" 9<&-)
+    status=$?
+    while IFS= read -r line; do printf 'night report: %s\n' "$line" >&2; done <<< "$text"
+    (( status == 0 )) || note "the morning report could not be written (status $status)"
+    return "$status"
+}
+
 # Run
 
 validate_config
@@ -932,6 +967,7 @@ case $? in
 esac
 IFS=$'\t' read -r night_date NIGHT_END <<< "$span"
 STATE=$STATE_DIR/$night_date.tsv
+REPORT_READY=1
 load_state 9<&- || die "unusable night state: $STATE"
 [[ -z $INIT_DETAIL || $INIT_DETAIL == "${identity//%/%25}" ]] ||
     die "repository, config or queue changed during the night $night_date: $STATE"
@@ -953,7 +989,11 @@ sys.exit(json.load(open(sys.argv[1], encoding="utf-8")).get("name") != "wave-met
 # The session probe ends with the configured check, here on the synchronized main.
 run_child /dev/null probe_session
 status=$?
-[[ -z $INTERRUPTED ]] || { note 'interrupted during preflight'; exit 1; }
+if [[ -n $INTERRUPTED ]]; then
+    note 'interrupted during preflight'
+    report_night 1 "interrupted by $INTERRUPTED during preflight"
+    exit 1
+fi
 (( status == 0 )) || die "preflight failed; no model call was made (PATH=$PATH)"
 git_assert_main 9<&- || die 'the configured check changed the main checkout'
 
@@ -965,7 +1005,7 @@ for folder in "${FOLDERS[@]}"; do
     done
     MAIN_SLUGS[$folder]=$night_slug
 done
-[[ -n $INIT_DETAIL ]] || persist init - "$night_date" "$MAIN_OID" "$identity" || exit 2
+[[ -n $INIT_DETAIL ]] || persist init - "$night_date" "$MAIN_OID" "$identity" || die "cannot persist the night state: $STATE"
 
 if [[ -n $PENDING ]] && may_continue; then reconcile; fi
 for folder in "${FOLDERS[@]}"; do
@@ -974,4 +1014,9 @@ for folder in "${FOLDERS[@]}"; do
 done
 finalize
 summarize
-exit
+code=$?
+notes=()
+[[ -z $GLOBAL ]] || notes+=("stopped for safety: $GLOBAL")
+[[ -z $INTERRUPTED ]] || notes+=("interrupted by $INTERRUPTED; the next start recovers the open call")
+if ! report_night "$code" "${notes[@]}" && (( code == 0 )); then code=1; fi
+exit "$code"
