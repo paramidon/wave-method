@@ -4,6 +4,10 @@ Releases are git tags `vMAJOR.MINOR.PATCH`; the release workflow copies the tag 
 and no other file carries a version. Changes since the last tag go into a line
 `- Unreleased — …` at the top; a release renames it to the tag and date.
 
+- v3.0.1 (2026-12-05) — the first published release of v3: the release run of v3.0.0 failed, so v3.0.0 has no GitHub
+  release and no plugin update. The release workflow runs on Ubuntu 24.04: `ubuntu-latest` became Ubuntu 26.04, whose
+  default `timeout` comes from uutils, and the night driver accepts only GNU `timeout`. README "Night runs on Linux"
+  says to install `coreutils-from-gnu` on Ubuntu 26.04.
 - v3.0.0 (2026-12-05) — breaking. The skills go back to v2.12.0. Removed: `wave-auto` with its
   navigator; autonomous flow with `wave-run/autonomous.md`, integration branches, `integration/all-features` and
   claim refs; the flow switch and re-plan escalation; the coordinated phases of `wave-triage`; the Codex permission
@@ -30,8 +34,7 @@ and no other file carries a version. Changes since the last tag go into a line
   feature once per night and parks it when it fails again or changes dependency or CI files; it never merges into
   `main`, pushes only the plans' tracking and feature branches, resumes after a reboot from its journal and git, and
   writes one morning report per night that starts with what needs the user. README "Night runs on Linux" covers the
-  setup, the queue, the first night and the morning review; the release workflow runs the night tests on Ubuntu 24.04. The driver needs GNU `timeout`: on Ubuntu 26.04, which
-  ships the uutils one, install `coreutils-from-gnu`. Not verified
+  setup, the queue, the first night and the morning review; the release workflow runs the night tests. Not verified
   yet: the driver with the real Claude CLI, installed systemd units, and Linux outside WSL.
 - v2.15.0 (2026-11-29) — Codex with approvals works again without the permission profile (a regression of v2.13.0): `wave-auto`
   no longer stops `git-read-only` before trying; a write the sandbox refuses is run again with escalated permissions,
