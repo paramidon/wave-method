@@ -10,7 +10,7 @@ A feature reaches main after all its tasks are ✅ or ➖, its checks pass and t
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `linux-night-driver` | Run a queue overnight and publish branches for review | P5 | A (1), B (1), C (1), D (1), E (2), F (2), G (2) | Tests 1–6 of `solutions/P5-night-driver.md` pass on Linux, including isolation, reboot and two plans on a bare origin | 🔄 | wave 1 | | |
+| F1 | `linux-night-driver` | Run a queue overnight and publish branches for review | P5 | A (1), B (1), C (1), D (1), E (2), F (2), G (2) | Tests 1–6 of `solutions/P5-night-driver.md` pass on Linux, including isolation, reboot and two plans on a bare origin | 🔄 in progress | wave 2 | `feat/back-to-basics-p3/F1-linux-night-driver` | |
 
 Merged records the short merge hash on main.
 
@@ -18,17 +18,17 @@ Merged records the short merge hash on main.
 
 | Wave | File | Tasks | Status |
 |---|---|---|---|
-| 1 | `waves/w01.md` | A, B, C, D | 🔄 since 2026-12-05 03:49 |
+| 1 | `waves/w01.md` | A, B, C, D | ✅ |
 | 2 | `waves/w02.md` | E, F, G (after E, F) | ⬜ |
 
 ## Tasks
 
 | ID | Slug | Feature | Wave | Complexity | Status |
 |---|---|---|---|---|---|
-| A | `confine-claude-sessions` | F1 | 1 | medium | 🔄 |
-| B | `sync-review-branches` | F1 | 1 | medium | 🔄 |
-| C | `persist-night-decisions` | F1 | 1 | medium | 🔄 |
-| D | `script-fake-sessions` | F1 | 1 | medium | 🔄 |
+| A | `confine-claude-sessions` | F1 | 1 | medium | ✅ |
+| B | `sync-review-branches` | F1 | 1 | medium | ✅ |
+| C | `persist-night-decisions` | F1 | 1 | medium | ✅ |
+| D | `script-fake-sessions` | F1 | 1 | medium | ✅ |
 | E | `drive-night-queue` | F1 | 2 | medium | ⬜ |
 | F | `install-night-timer` | F1 | 2 | low | ⬜ |
 | G | `verify-night-outcomes` | F1 | 2 | medium | ⬜ |
