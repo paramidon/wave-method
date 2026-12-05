@@ -23,7 +23,8 @@
 # add (passed to the re-plan as "max <MAX_TASKS>"). BUDGET_USD is the spending
 # limit for one night, shared by all calls and by restarts within that night;
 # an empty value disables the dollar cap.
-# GUARD_EXTRA is an optional array of extra guard arguments.
+# GUARD_EXTRA is an optional array of extra shell globs, matched against the
+# full path of each changed file. A match parks that feature immediately.
 
 REPO=/srv/app
 QUEUE=/etc/wave-night/queue
